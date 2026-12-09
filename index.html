@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="ko" data-sc-lerp="0.12">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>바다에서 온 벤치 · 항만 자원순환 프로젝트</title>
+<meta name="claude:search" content="A mobile scroll story about a public bench 3D-printed from recycled harbour rope and hard hats. Scrolling moves through one continuous photographic world: the white bench, its printed layers, the harbour, washing, pellets, a large 3D printer, and back to people sitting on the bench. A bench silhouette at the bottom fills layer by layer as progress, ending with a recycling call to action.">
+<meta name="description" content="지금 앉아 계신 벤치는 항만에서 쓰고 난 계류 로프와 안전모를 재생 펠릿으로 만들어 3D 프린팅했습니다. 수거부터 프린팅까지의 과정을 소개합니다.">
+<meta name="theme-color" content="#F2F5F4">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231D3B86'/><rect x='7' y='10' width='18' height='3' rx='1' fill='%23F2F5F4'/><rect x='7' y='15' width='18' height='3' rx='1' fill='%23F2F5F4'/><rect x='9' y='18' width='2' height='6' fill='%23F2F5F4'/><rect x='21' y='18' width='2' height='6' fill='%23F2F5F4'/></svg>">
+<link rel="preload" href="fonts/PretendardSubset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/p0.webp" as="image">
+<link rel="stylesheet" href="scrollcraft.css">
+<style>
+  @font-face {
+    font-family: "Pretendard";
+    src: url("fonts/PretendardSubset.woff2") format("woff2-variations");
+    font-weight: 45 920; font-display: swap;
+  }
+  :root {
+    --sc-canvas:     #F2F5F4;
+    --sc-surface:    #FFFFFF;
+    --sc-ink:        #0E1E3A;
+    --sc-ink-soft:   #2B3A57;
+    --sc-accent:     #1D3B86;
+    --sc-accent-ink: #F6FAF9;
+    --sc-font-display: "Pretendard", system-ui, sans-serif;
+    --sc-font-text:    "Pretendard", system-ui, sans-serif;
+
+    --map-w: 14rem;
+  }
+  html { background: var(--sc-canvas); }
+  body { color: var(--sc-ink); word-break: keep-all; overflow-wrap: break-word; }
+
+  /* ------------------------------------------------------------ top bar -- */
+  .bar {
+    position: fixed; inset: 0 0 auto 0; z-index: 60;
+    display: flex; align-items: center; justify-content: space-between; gap: var(--sc-4);
+    padding: var(--sc-4) var(--sc-gutter);
+    padding-top: max(var(--sc-4), env(safe-area-inset-top));
+    pointer-events: none;
+  }
+  .bar > * { pointer-events: auto; }
+  .mark {
+    display: inline-flex; align-items: center; gap: var(--sc-3);
+    font-weight: 700; font-size: var(--sc-t-base); letter-spacing: -0.01em;
+    color: var(--sc-ink); text-decoration: none;
+  }
+  .mark svg { width: 1.6rem; height: 1.6rem; flex: none; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--sc-2);
+    min-height: 2.75rem; padding: 0 var(--sc-5);
+    border: 0; border-radius: 999px; cursor: pointer;
+    font: 600 var(--sc-t-sm)/1 var(--sc-font-text); letter-spacing: -0.005em; white-space: nowrap;
+    background: var(--sc-accent); color: var(--sc-accent-ink);
+    box-shadow: var(--sc-e1);
+    text-decoration: none;
+    transition: transform 140ms var(--sc-ease-out), background-color 160ms var(--sc-ease-out);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn--ghost {
+    background: color-mix(in oklab, var(--sc-surface) 86%, transparent);
+    color: var(--sc-ink); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sc-ink) 22%, transparent), var(--sc-e1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover { background: color-mix(in oklab, var(--sc-accent) 86%, #000); }
+    .btn--ghost:hover { background: var(--sc-surface); }
+  }
+  .btn:focus-visible, .slat:focus-visible, .mark:focus-visible, .sheet button:focus-visible, .sheet a:focus-visible {
+    outline: 2px solid var(--sc-accent); outline-offset: 3px;
+  }
+
+  /* ------------------------------------------------------- copy windows -- */
+  .say { max-width: 34rem; }
+  .say h1, .say h2 {
+    font-family: var(--sc-font-display); font-weight: 700; color: var(--sc-ink);
+    letter-spacing: -0.035em; line-height: 1.12; text-wrap: balance; margin: 0;
+  }
+  .say h1 { font-size: clamp(2.2rem, 1.5rem + 3vw, 4.1rem); }
+  .say h2 { font-size: clamp(1.8rem, 1.3rem + 2.1vw, 3.1rem); }
+  .say p {
+    margin: var(--sc-4) 0 0; font-size: var(--sc-t-lg); line-height: 1.6;
+    color: var(--sc-ink-soft); text-wrap: pretty; max-width: 30em; font-weight: 450;
+  }
+  .say .tag {
+    display: block; margin-bottom: var(--sc-4);
+    font-size: var(--sc-t-sm); font-weight: 600; color: var(--sc-accent); letter-spacing: 0.01em;
+  }
+  .say--top  { top: clamp(6rem, 16vh, 10rem); bottom: auto; }
+  .sc-copy--trail.say { text-align: left; right: calc(var(--sc-gutter) + var(--map-w) + var(--sc-7)); max-width: min(34rem, 44vw); }
+
+  /* scrims: one shape per anchor, sibling to the copy, never its child */
+  .scrim { position: absolute; pointer-events: none; opacity: 0; will-change: opacity; }
+  .scrim--lead {
+    inset: 0 auto 0 0; width: min(66vw, 58rem);
+    background: linear-gradient(90deg,
+      color-mix(in oklab, var(--sc-canvas) 95%, transparent) 0%,
+      color-mix(in oklab, var(--sc-canvas) 90%, transparent) 50%,
+      transparent 100%);
+  }
+  .scrim--trail {
+    inset: 0 0 0 auto; width: min(78vw, 72rem);
+    background: linear-gradient(270deg,
+      color-mix(in oklab, var(--sc-canvas) 95%, transparent) 0%,
+      color-mix(in oklab, var(--sc-canvas) 92%, transparent) 72%,
+      transparent 100%);
+  }
+  .scrim--top {
+    inset: 0 0 auto 0; height: 70vh;
+    background: linear-gradient(180deg,
+      color-mix(in oklab, var(--sc-canvas) 95%, transparent) 0%,
+      color-mix(in oklab, var(--sc-canvas) 86%, transparent) 55%,
+      transparent 100%);
+  }
+
+  /* the finale: an object placed in the sky above the bench */
+  .arrive { display: grid; gap: var(--sc-5); }
+  .arrive__acts { display: flex; flex-wrap: wrap; gap: var(--sc-3); margin-top: var(--sc-2); }
+
+  /* --------------------------------------- signature: the bench prints ---- */
+  .map {
+    position: fixed; z-index: 55;
+    right: var(--sc-gutter); bottom: clamp(1.5rem, 6vh, 3.5rem);
+    width: var(--map-w);
+    padding: var(--sc-4);
+    border-radius: 14px;
+    background: color-mix(in oklab, var(--sc-surface) 92%, transparent);
+    box-shadow: var(--sc-e2), inset 0 0 0 1px color-mix(in oklab, var(--sc-ink) 8%, transparent);
+  }
+  .print svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .print .ghost { fill: none; stroke: color-mix(in oklab, var(--sc-ink) 28%, transparent); stroke-width: 0.8; stroke-dasharray: 2 2.4; }
+  .print .edge  { fill: none; stroke: var(--sc-ink); stroke-width: 1.1; opacity: 0; transition: opacity 300ms var(--sc-ease-out); }
+  .map.is-done .print .edge { opacity: 1; }
+  .print .bed { stroke: color-mix(in oklab, var(--sc-ink) 40%, transparent); stroke-width: 1.2; }
+  .print #nozzle { fill: var(--sc-accent); }
+  .map.is-done #nozzle { opacity: 0; }
+  .map__title {
+    margin: var(--sc-3) 0 var(--sc-2); font-size: var(--sc-t-xs); font-weight: 600; color: var(--sc-ink-soft);
+    display: flex; justify-content: space-between; gap: var(--sc-2);
+  }
+  .map__title output { font-variant-numeric: tabular-nums; color: var(--sc-ink); }
+  .map ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+  .wp {
+    display: flex; align-items: center; gap: var(--sc-2); width: 100%;
+    min-height: 1.75rem; padding: 0 var(--sc-2); border: 0; border-radius: 6px; cursor: pointer;
+    background: transparent; color: var(--sc-ink-soft);
+    font: 500 0.78rem/1.2 var(--sc-font-text); text-align: left;
+    transition: background-color 140ms var(--sc-ease-out);
+  }
+  .wp i { width: 7px; height: 7px; border-radius: 50%; flex: none;
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--sc-ink) 45%, transparent); }
+  .wp.is-past i { background: var(--sc-ink-soft); box-shadow: none; }
+  .wp[aria-current="step"] { color: var(--sc-ink); font-weight: 700; }
+  .wp[aria-current="step"] i { background: var(--sc-accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--sc-accent) 22%, transparent); }
+  .wp:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 1px; }
+  @media (hover: hover) and (pointer: fine) {
+    .wp:hover { background: color-mix(in oklab, var(--sc-ink) 6%, transparent); color: var(--sc-ink); }
+  }
+
+  /* ------------------------------------------------------- the sheet ----- */
+  .sheet {
+    border: 0; padding: 0; max-width: min(34rem, calc(100vw - 2rem)); width: 100%;
+    border-radius: 18px; background: var(--sc-surface); color: var(--sc-ink);
+    box-shadow: var(--sc-e3);
+  }
+  .sheet::backdrop { background: color-mix(in oklab, var(--sc-ink) 40%, transparent); }
+  .sheet__in { padding: clamp(1.5rem, 4vw, 2.5rem); }
+  .sheet h2 { margin: 0; font-size: var(--sc-t-xl); letter-spacing: -0.03em; line-height: 1.2; }
+  .sheet p { margin: var(--sc-3) 0 0; color: var(--sc-ink-soft); line-height: 1.6; }
+  .steps { list-style: none; margin: var(--sc-6) 0 0; padding: 0; display: grid; gap: var(--sc-4); }
+  .steps li { display: grid; grid-template-columns: 2.25rem 1fr; gap: var(--sc-3); align-items: start; }
+  .steps b { display: block; font-size: var(--sc-t-base); }
+  .steps span { color: var(--sc-ink-soft); font-size: var(--sc-t-sm); line-height: 1.55; }
+  .steps .dot {
+    width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center;
+    background: color-mix(in oklab, var(--sc-accent) 12%, var(--sc-surface)); color: var(--sc-accent);
+    font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .sheet__foot { margin-top: var(--sc-6); display: flex; justify-content: flex-end; gap: var(--sc-3); flex-wrap: wrap; }
+  .sheet__note { font-size: var(--sc-t-xs); margin-top: var(--sc-5) !important; }
+
+  /* ------------------------------------------------------------ phones --- */
+  @media (max-width: 860px) {
+    .bar .btn { display: none; }
+    .say, .sc-copy { max-width: none; }
+    .sc-copy--lead, .sc-copy--trail, .sc-copy--trail.say { inset-inline: var(--sc-gutter); max-width: none; bottom: calc(7.4rem + env(safe-area-inset-bottom)); top: auto; }
+    .say--top { top: auto; }
+    .say h1 { font-size: 2.05rem; }
+    .say h2 { font-size: 1.7rem; }
+    .say p { font-size: 1.02rem; }
+    .scrim--lead, .scrim--trail, .scrim--top {
+      inset: auto 0 0 0; width: auto; height: 58svh;
+      background: linear-gradient(0deg,
+        color-mix(in oklab, var(--sc-canvas) 94%, transparent) 0%,
+        color-mix(in oklab, var(--sc-canvas) 88%, transparent) 60%,
+        transparent 100%);
+    }
+    /* the bench prints along the bottom edge; the waypoints become a row */
+    .map {
+      left: 0; right: 0; bottom: 0; width: auto; border-radius: 14px 14px 0 0;
+      display: grid; grid-template-columns: 5.2rem 1fr; gap: var(--sc-3); align-items: center;
+      padding: var(--sc-3) var(--sc-gutter) calc(var(--sc-3) + env(safe-area-inset-bottom));
+    }
+    .map__title { margin: 0 0 var(--sc-1); }
+    .map ol { grid-template-columns: repeat(7, 1fr); gap: 0; }
+    .wp { flex-direction: column; justify-content: center; gap: 4px; min-height: 2.9rem; padding: 0; font-size: 0.6rem; text-align: center; }
+    .wp span { white-space: nowrap; }
+  }
+  /* the finale lands in the empty sky above the people on the bench */
+  @media (max-width: 860px) {
+    #c6.sc-copy { top: calc(4.6rem + env(safe-area-inset-top)); bottom: auto; }
+    .scrim--top[data-scrim-for="c6"] {
+      inset: 0 0 auto 0; height: 62svh;
+      background: linear-gradient(180deg,
+        color-mix(in oklab, var(--sc-canvas) 95%, transparent) 0%,
+        color-mix(in oklab, var(--sc-canvas) 88%, transparent) 62%,
+        transparent 100%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<span data-sc-progress></span>
+<div class="sc-grain" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="mark" href="#top" data-goto="0" aria-label="바다에서 온 벤치, 처음으로">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1D3B86"/><rect x="7" y="9" width="18" height="3" rx="1" fill="#F2F5F4"/><rect x="7" y="14" width="18" height="3" rx="1" fill="#F2F5F4"/><rect x="9" y="17" width="2" height="7" fill="#F2F5F4"/><rect x="21" y="17" width="2" height="7" fill="#F2F5F4"/></svg>
+    바다에서 온 벤치
+  </a>
+  <button class="btn" type="button" data-open-sheet>분리배출 함께하기</button>
+</header>
+
+<main id="top" data-sc-mode="worldflight" data-sc-seam="0.16">
+
+  <div data-sc-world aria-hidden="true">
+    <div data-sc-segment data-sc-w="1.1" data-sc-linger="0.2" data-sc-waypoint="이 벤치">
+      <img class="sc-world__poster" src="assets/p0.webp" alt="" decoding="async">
+      <video data-sc-scrub data-sc-src="assets/leg0.mp4" muted playsinline preload="none"></video>
+    </div>
+    <div data-sc-segment data-sc-w="1.1" data-sc-linger="0.2" data-sc-waypoint="결">
+      <img class="sc-world__poster" src="assets/p1.webp" alt="" decoding="async">
+      <video data-sc-scrub data-sc-src="assets/leg1.mp4" muted playsinline preload="none"></video>
+    </div>
+    <div data-sc-segment data-sc-w="1.1" data-sc-linger="0.2" data-sc-waypoint="항만">
+      <img class="sc-world__poster" src="assets/p2.webp" alt="" decoding="async">
+      <video data-sc-scrub data-sc-src="assets/leg2.mp4" muted playsinline preload="none"></video>
+    </div>
+    <div data-sc-segment data-sc-w="1.1" data-sc-linger="0.2" data-sc-waypoint="전처리">
+      <img class="sc-world__poster" src="assets/p3.webp" alt="" decoding="async">
+      <video data-sc-scrub data-sc-src="assets/leg3.mp4" muted playsinline preload="none"></video>
+    </div>
+    <div data-sc-segment data-sc-w="1.1" data-sc-linger="0.2" data-sc-waypoint="펠릿">
+      <img class="sc-world__poster" src="assets/p4.webp" alt="" decoding="async">
+      <video data-sc-scrub data-sc-src="assets/leg4.mp4" muted playsinline preload="none"></video>
+    </div>
+    <div data-sc-segment data-sc-w="1.76" data-sc-linger="0.4" data-sc-waypoint="프린팅">
+      <img class="sc-world__poster" src="assets/p5.webp" alt="" decoding="async">
+      <video data-sc-scrub data-sc-src="assets/leg5.mp4" muted playsinline preload="none"></video>
+    </div>
+    <div data-sc-segment data-sc-w="1.1" data-sc-linger="0.3" data-sc-waypoint="다시 벤치">
+      <img class="sc-world__poster" src="assets/p6.webp" alt="" decoding="async">
+      <video data-sc-scrub data-sc-src="assets/leg6.mp4" muted playsinline preload="none"></video>
+    </div>
+  </div>
+
+  <!-- track: legs own [0,1.1) [1.1,2.2) [2.2,3.3) [3.3,4.4) [4.4,5.5) [5.5,7.26) [7.26,8.36) of 8.36 -->
+  <div data-sc-world-copy>
+    <div class="scrim scrim--top" data-scrim-for="c0"></div>
+    <div class="scrim scrim--trail" data-scrim-for="c1"></div>
+    <div class="scrim scrim--lead" data-scrim-for="c2"></div>
+    <div class="scrim scrim--trail" data-scrim-for="c3"></div>
+    <div class="scrim scrim--lead" data-scrim-for="c4"></div>
+    <div class="scrim scrim--lead" data-scrim-for="c5"></div>
+    <div class="scrim scrim--top" data-scrim-for="c6"></div>
+
+    <div id="c0" class="sc-copy sc-copy--lead say say--top" data-sc-copy data-sc-window="hero">
+      <span class="tag">항만 자원순환 프로젝트</span>
+      <h1>이 벤치는<br>항만에서 왔습니다</h1>
+      <p>항만에서 쓰고 난 로프와 안전모가 어떻게 벤치가 되었는지 보여 드릴게요.</p>
+    </div>
+
+    <div id="c1" class="sc-copy sc-copy--trail say" data-sc-copy data-sc-window="0.09 0.19">
+      <h2>가까이 보면 보이는 결</h2>
+      <p>표면의 가는 결은 3D 프린터가 녹인 재생 플라스틱을 한 층씩 쌓아 올린 자국입니다.</p>
+    </div>
+
+    <div id="c2" class="sc-copy sc-copy--lead say" data-sc-copy data-sc-window="0.205 0.32">
+      <h2>항만에서 쓰고 난 로프와 안전모</h2>
+      <p>배를 묶던 계류 로프와 현장에서 쓰던 안전모가 수명을 다하면, 버리지 않고 따로 모읍니다.</p>
+    </div>
+
+    <div id="c3" class="sc-copy sc-copy--trail say" data-sc-copy data-sc-window="0.335 0.45">
+      <h2>자르고, 씻고, 말립니다</h2>
+      <p>모은 로프와 안전모를 잘게 절단하고 세척한 뒤 탈수·건조합니다. 살균과 탈취도 함께 거칩니다.</p>
+    </div>
+
+    <div id="c4" class="sc-copy sc-copy--lead say" data-sc-copy data-sc-window="0.465 0.585">
+      <h2>쌀알만 한 펠릿으로</h2>
+      <p>깨끗해진 소재를 녹여 작은 알갱이, 펠릿으로 만듭니다. 이 벤치에는 PA6와 PP 재생 펠릿이 쓰였습니다.</p>
+    </div>
+
+    <div id="c5" class="sc-copy sc-copy--lead say" data-sc-copy data-sc-window="0.672 0.86 0.25 0.25">
+      <h2>한 층씩, 벤치가 됩니다</h2>
+      <p>펠릿을 다시 녹여 대형 3D 프린터로 한 층씩 쌓아 올렸습니다. 조각을 이어 붙이지 않은, 하나로 이어진 벤치입니다.</p>
+    </div>
+
+    <div id="c6" class="sc-copy sc-copy--lead say say--top arrive" data-sc-copy data-sc-window="finale">
+      <div>
+        <h2>다음 벤치는<br>당신의 분리배출에서 시작됩니다</h2>
+        <p>제대로 버린 플라스틱 하나가 다시 쓰이는 재료가 됩니다.</p>
+      </div>
+      <div class="arrive__acts">
+        <button class="btn" type="button" data-open-sheet>분리배출 함께하기</button>
+        <a class="btn btn--ghost" href="#" data-bench-map>다른 지역 벤치 찾기</a>
+      </div>
+    </div>
+  </div>
+
+  <div data-sc-spacer aria-hidden="true"></div>
+</main>
+
+<!-- signature move: the bench prints itself. The nav is the bench's side
+     profile; scroll lays down its layers from the bed upward, a nozzle tracks
+     the current layer, and arriving completes one bench. The waypoints beside
+     it fly to each stage of the flight. -->
+<nav class="map" aria-label="벤치가 만들어진 과정">
+  <div class="print" aria-hidden="true">
+    <svg viewBox="0 0 200 96" preserveAspectRatio="xMidYMax meet">
+      <defs>
+        <clipPath id="benchShape"><path id="benchPath" d="M20,90 C24,74 22,62 15,42 C10,24 15,8 31,6 C45,4 51,18 57,34 C65,52 82,57 112,55 C142,53 165,45 184,41 C193,40 195,47 189,53 C181,61 178,76 182,90 Z"/></clipPath>
+        <pattern id="layers" width="200" height="2.6" patternUnits="userSpaceOnUse"><rect width="200" height="2.6" fill="#FFFFFF"/><rect y="2.05" width="200" height="0.55" fill="#C9D2E2"/></pattern>
+      </defs>
+      <use href="#benchPath" class="ghost"/>
+      <g clip-path="url(#benchShape)"><rect id="printed" x="0" y="96" width="200" height="96" fill="url(#layers)"/></g>
+      <use href="#benchPath" class="edge" id="edge"/>
+      <line class="bed" x1="4" y1="91" x2="196" y2="91"/>
+      <g id="nozzle"><rect x="-3" y="-11" width="6" height="8" rx="1"/><path d="M-1.6,-3 L1.6,-3 L0,0 Z"/></g>
+    </svg>
+  </div>
+  <div class="map__side">
+    <p class="map__title">벤치 프린팅 <output id="mapCount" aria-live="off">0%</output></p>
+    <ol>
+    <li><button class="wp" type="button" data-goto="0"><i aria-hidden="true"></i><span>이 벤치</span></button></li>
+    <li><button class="wp" type="button" data-goto="1"><i aria-hidden="true"></i><span>결</span></button></li>
+    <li><button class="wp" type="button" data-goto="2"><i aria-hidden="true"></i><span>항만</span></button></li>
+    <li><button class="wp" type="button" data-goto="3"><i aria-hidden="true"></i><span>전처리</span></button></li>
+    <li><button class="wp" type="button" data-goto="4"><i aria-hidden="true"></i><span>펠릿</span></button></li>
+    <li><button class="wp" type="button" data-goto="5"><i aria-hidden="true"></i><span>프린팅</span></button></li>
+    <li><button class="wp" type="button" data-goto="6"><i aria-hidden="true"></i><span>다시 벤치</span></button></li>
+    </ol>
+  </div>
+</nav>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheet__in">
+    <h2 id="sheetTitle">분리배출, 이렇게 함께해요</h2>
+    <p>플라스틱이 다시 쓰이려면 깨끗하게, 종류별로 모여야 합니다. 네 가지만 기억해 주세요.</p>
+    <ol class="steps">
+      <li><span class="dot">1</span><div><b>비우기</b><span>용기 안의 내용물을 깨끗이 비웁니다.</span></div></li>
+      <li><span class="dot">2</span><div><b>헹구기</b><span>음식물이나 이물질이 묻었다면 물로 한 번 헹굽니다.</span></div></li>
+      <li><span class="dot">3</span><div><b>분리하기</b><span>라벨, 뚜껑처럼 재질이 다른 부분은 떼어 따로 버립니다.</span></div></li>
+      <li><span class="dot">4</span><div><b>섞지 않기</b><span>종류별로 나누어 정해진 수거함에 넣습니다.</span></div></li>
+    </ol>
+    <p class="sheet__note">자세한 품목별 배출 방법은 거주하시는 지자체 안내를 따라 주세요.</p>
+    <div class="sheet__foot">
+      <button class="btn btn--ghost" type="button" data-close-sheet>닫기</button>
+    </div>
+  </div>
+</dialog>
+
+
+<script src="scrollcraft.js"></script>
+<script>
+(function () {
+  var root = document.querySelector('[data-sc-mode="worldflight"]');
+  window.__sc = ScrollCraft.mount(document);
+
+  function relayout() { dispatchEvent(new Event('resize')); }
+  addEventListener('load', relayout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- track geometry, read from the same attributes the engine reads
+  var segs = Array.prototype.map.call(root.querySelectorAll('[data-sc-segment]'), function (el) {
+    return parseFloat(el.getAttribute('data-sc-w')) || 1.3;
+  });
+  var starts = [], run = 0;
+  segs.forEach(function (w) { starts.push(run); run += w; });
+  var total = run;
+  var count = document.getElementById('mapCount');
+  var map = document.querySelector('.map');
+  var wps = Array.prototype.slice.call(document.querySelectorAll('.wp'));
+  var printed = document.getElementById('printed');
+  var nozzle = document.getElementById('nozzle');
+  // track positions (viewport-heights) where each stage is on screen with its copy open
+  var landT = [0, 1.2, 2.25, 3.3, 4.4, 6.5, 8.36];
+  var BED = 90, TOP = 4, LAYER = 2.6;       // svg units: bed line, highest point, layer pitch
+  var lastPct = -1, lastCur = -1;
+
+  function top() { return root.getBoundingClientRect().top + scrollY; }
+
+  function tick() {
+    var vh = innerHeight || 1;
+    var t = Math.min(Math.max((scrollY - top()) / vh, 0), total);
+    var p = t / total;
+    // print height snaps to whole layers, the way a printer actually builds
+    var h = (BED - TOP) * p;
+    var layers = Math.floor(h / LAYER);
+    var yTop = p >= 0.995 ? 0 : BED - layers * LAYER;
+    printed.setAttribute('y', yTop.toFixed(2));
+    // the nozzle sweeps across the current layer as the visitor scrolls
+    var sweep = (h / LAYER) % 1;
+    var dir = layers % 2 ? 1 - sweep : sweep;
+    var nx = 22 + dir * 160;
+    nozzle.setAttribute('transform', 'translate(' + nx.toFixed(1) + ',' + (BED - layers * LAYER).toFixed(2) + ')');
+
+    var pct = Math.round(p * 100);
+    if (pct !== lastPct) {
+      count.textContent = pct + '%';
+      map.classList.toggle('is-done', p >= 0.995);
+      lastPct = pct;
+    }
+    var cur = 0;
+    for (var i = 0; i < landT.length; i++) if (t >= landT[i] - 0.45) cur = i;
+    if (cur !== lastCur) {
+      wps.forEach(function (b, i) {
+        if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+        b.classList.toggle('is-past', i < cur);
+      });
+      lastCur = cur;
+    }
+    // scrims follow their copy block's opacity, which the engine writes inline
+    scrims.forEach(function (s) { s.el.style.opacity = s.copy.style.opacity || '0'; });
+    requestAnimationFrame(tick);
+  }
+  var scrims = Array.prototype.map.call(document.querySelectorAll('[data-scrim-for]'), function (el) {
+    return { el: el, copy: document.getElementById(el.getAttribute('data-scrim-for')) };
+  });
+  requestAnimationFrame(tick);
+
+  // ---- fly to a waypoint: land where the copy for that leg is fully open
+  document.querySelectorAll('[data-goto]').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
+      var i = +b.getAttribute('data-goto');
+      var y = top() + Math.min(landT[i], total) * innerHeight;
+      scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  });
+
+  // ---- the participation sheet
+  var sheet = document.getElementById('sheet');
+  document.querySelectorAll('[data-open-sheet]').forEach(function (b) {
+    b.addEventListener('click', function () { sheet.showModal(); });
+  });
+  sheet.querySelector('[data-close-sheet]').addEventListener('click', function () { sheet.close(); });
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.close(); });
+
+  // TODO(project): replace with the real installed-bench map URL
+  var BENCH_MAP_URL = '';
+  document.querySelectorAll('[data-bench-map]').forEach(function (a) {
+    if (BENCH_MAP_URL) { a.href = BENCH_MAP_URL; return; }
+    a.addEventListener('click', function (e) { e.preventDefault(); });
+    a.setAttribute('aria-disabled', 'true');
+    a.title = '설치 지역 지도 주소를 연결해 주세요';
+  });
+})();
+</script>
+</body>
+</html>
