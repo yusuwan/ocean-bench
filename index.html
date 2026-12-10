@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ko" data-sc-lerp="0.12">
+<html lang="ko" data-sc-lerp="0.14">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>바다에서 온 벤치 · 항만 자원순환 프로젝트</title>
-<meta name="claude:search" content="A mobile scroll story about a public bench 3D-printed from recycled harbour rope and hard hats. Scrolling moves through one continuous photographic world: the white bench, its printed layers, the harbour, washing, pellets, a large 3D printer, and back to people sitting on the bench. A bench silhouette at the bottom fills layer by layer as progress, ending with a recycling call to action.">
-<meta name="description" content="지금 앉아 계신 벤치는 항만에서 쓰고 난 계류 로프와 안전모를 재생 펠릿으로 만들어 3D 프린팅했습니다. 수거부터 프린팅까지의 과정을 소개합니다.">
+<title>바다에서 온 벤치 · 울산항만공사 자원순환 프로젝트</title>
+<meta name="claude:search" content="A mobile story page about a public bench 3D-printed from recycled harbour rope and hard hats, by a port authority. Each swipe moves to the next stop of one continuous photographic world: the bench, the harbour, washing, pellets, a large 3D printer, and back to people sitting on the bench. A loading screen prints the bench while the videos load, and a bench silhouette at the bottom fills layer by layer as progress.">
+<meta name="description" content="지금 앉아 계신 벤치는 울산항에서 쓰고 난 계류 로프와 안전모를 재생 펠릿으로 만들어 3D 프린팅했습니다. 수거부터 프린팅까지의 과정을 소개합니다.">
 <meta name="theme-color" content="#F2F5F4">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231D3B86'/><rect x='7' y='10' width='18' height='3' rx='1' fill='%23F2F5F4'/><rect x='7' y='15' width='18' height='3' rx='1' fill='%23F2F5F4'/><rect x='9' y='18' width='2' height='6' fill='%23F2F5F4'/><rect x='21' y='18' width='2' height='6' fill='%23F2F5F4'/></svg>">
 <link rel="preload" href="fonts/PretendardSubset.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,8 +29,9 @@
 
     --map-w: 14rem;
   }
-  html { background: var(--sc-canvas); }
-  body { color: var(--sc-ink); word-break: keep-all; overflow-wrap: break-word; }
+  /* the page moves one stop per gesture; the script owns every scroll */
+  html { background: var(--sc-canvas); scroll-behavior: auto !important; overscroll-behavior: none; }
+  body { color: var(--sc-ink); word-break: keep-all; overflow-wrap: break-word; overscroll-behavior: none; }
 
   /* ------------------------------------------------------------ top bar -- */
   .bar {
@@ -42,11 +43,13 @@
   }
   .bar > * { pointer-events: auto; }
   .mark {
-    display: inline-flex; align-items: center; gap: var(--sc-3);
-    font-weight: 700; font-size: var(--sc-t-base); letter-spacing: -0.01em;
-    color: var(--sc-ink); text-decoration: none;
+    display: inline-flex; align-items: center;
+    padding: 0.45rem 0.7rem; border-radius: 10px;
+    background: color-mix(in oklab, var(--sc-surface) 92%, transparent);
+    box-shadow: var(--sc-e1);
+    text-decoration: none;
   }
-  .mark svg { width: 1.6rem; height: 1.6rem; flex: none; }
+  .mark img { display: block; height: 1.7rem; width: auto; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: var(--sc-2);
     min-height: 2.75rem; padding: 0 var(--sc-5);
@@ -66,7 +69,7 @@
     .btn:hover { background: color-mix(in oklab, var(--sc-accent) 86%, #000); }
     .btn--ghost:hover { background: var(--sc-surface); }
   }
-  .btn:focus-visible, .slat:focus-visible, .mark:focus-visible, .sheet button:focus-visible, .sheet a:focus-visible {
+  .btn:focus-visible, .mark:focus-visible, .sheet button:focus-visible {
     outline: 2px solid var(--sc-accent); outline-offset: 3px;
   }
 
@@ -115,7 +118,8 @@
 
   /* the finale: an object placed in the sky above the bench */
   .arrive { display: grid; gap: var(--sc-5); }
-  .arrive__acts { display: flex; flex-wrap: wrap; gap: var(--sc-3); margin-top: var(--sc-2); }
+  .arrive__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sc-4); margin-top: var(--sc-2); }
+  .arrive__by { display: block; height: 1.9rem; width: auto; }
 
   /* --------------------------------------- signature: the bench prints ---- */
   .map {
@@ -128,12 +132,12 @@
     box-shadow: var(--sc-e2), inset 0 0 0 1px color-mix(in oklab, var(--sc-ink) 8%, transparent);
   }
   .print svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .print .ghost { fill: none; stroke: color-mix(in oklab, var(--sc-ink) 28%, transparent); stroke-width: 0.8; stroke-dasharray: 2 2.4; }
-  .print .edge  { fill: none; stroke: var(--sc-ink); stroke-width: 1.1; opacity: 0; transition: opacity 300ms var(--sc-ease-out); }
-  .map.is-done .print .edge { opacity: 1; }
-  .print .bed { stroke: color-mix(in oklab, var(--sc-ink) 40%, transparent); stroke-width: 1.2; }
-  .print #nozzle { fill: var(--sc-accent); }
-  .map.is-done #nozzle { opacity: 0; }
+  .ghost { fill: none; stroke: color-mix(in oklab, var(--sc-ink) 30%, transparent); stroke-width: 0.8; stroke-dasharray: 2 2.4; }
+  .edge  { fill: none; stroke: var(--sc-ink); stroke-width: 1.1; opacity: 0; transition: opacity 300ms var(--sc-ease-out); }
+  .is-done .edge { opacity: 1; }
+  .bed { stroke: color-mix(in oklab, var(--sc-ink) 40%, transparent); stroke-width: 1.2; }
+  .noz { fill: var(--sc-accent); }
+  .is-done .noz { opacity: 0; }
   .map__title {
     margin: var(--sc-3) 0 var(--sc-2); font-size: var(--sc-t-xs); font-weight: 600; color: var(--sc-ink-soft);
     display: flex; justify-content: space-between; gap: var(--sc-2);
@@ -156,6 +160,27 @@
   @media (hover: hover) and (pointer: fine) {
     .wp:hover { background: color-mix(in oklab, var(--sc-ink) 6%, transparent); color: var(--sc-ink); }
   }
+
+  /* ------------------------------------------------- loading: print a bench -- */
+  .loader {
+    position: fixed; inset: 0; z-index: 200;
+    display: grid; place-items: center; align-content: center; gap: 0;
+    padding: calc(2rem + env(safe-area-inset-top)) var(--sc-gutter) calc(2rem + env(safe-area-inset-bottom));
+    background: var(--sc-canvas); color: var(--sc-ink); text-align: center;
+    transition: opacity 600ms var(--sc-ease-out), visibility 0s linear 600ms;
+  }
+  .loader.is-gone { opacity: 0; visibility: hidden; }
+  .loader__logo { height: 2.6rem; width: auto; margin-bottom: clamp(2.5rem, 9vh, 4.5rem); }
+  .loader__bench { width: min(17rem, 72vw); }
+  .loader__bench svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .loader__pct {
+    margin: var(--sc-5) 0 0; font-size: 2.4rem; font-weight: 700; letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .loader__what { margin: var(--sc-3) 0 0; font-size: 1rem; font-weight: 600; }
+  .loader__note { margin: var(--sc-2) auto 0; max-width: 20rem; font-size: 0.85rem; color: var(--sc-ink-soft); text-wrap: balance; }
+  .loader__skip { margin-top: var(--sc-6); visibility: hidden; }
+  .loader__skip.is-shown { visibility: visible; }
 
   /* ------------------------------------------------------- the sheet ----- */
   .sheet {
@@ -182,6 +207,7 @@
   /* ------------------------------------------------------------ phones --- */
   @media (max-width: 860px) {
     .bar .btn { display: none; }
+    .mark img { height: 1.45rem; }
     .say, .sc-copy { max-width: none; }
     .sc-copy--lead, .sc-copy--trail, .sc-copy--trail.say { inset-inline: var(--sc-gutter); max-width: none; bottom: calc(7.4rem + env(safe-area-inset-bottom)); top: auto; }
     .say--top { top: auto; }
@@ -195,20 +221,18 @@
         color-mix(in oklab, var(--sc-canvas) 88%, transparent) 60%,
         transparent 100%);
     }
-    /* the bench prints along the bottom edge; the waypoints become a row */
+    /* the bench prints along the bottom edge; the stops become a row */
     .map {
       left: 0; right: 0; bottom: 0; width: auto; border-radius: 14px 14px 0 0;
-      display: grid; grid-template-columns: 5.2rem 1fr; gap: var(--sc-3); align-items: center;
+      display: grid; grid-template-columns: 5.4rem 1fr; gap: var(--sc-3); align-items: center;
       padding: var(--sc-3) var(--sc-gutter) calc(var(--sc-3) + env(safe-area-inset-bottom));
     }
     .map__title { margin: 0 0 var(--sc-1); }
-    .map ol { grid-template-columns: repeat(7, 1fr); gap: 0; }
-    .wp { flex-direction: column; justify-content: center; gap: 4px; min-height: 2.9rem; padding: 0; font-size: 0.6rem; text-align: center; }
+    .map ol { grid-template-columns: repeat(6, 1fr); gap: 0; }
+    .wp { flex-direction: column; justify-content: center; gap: 4px; min-height: 2.9rem; padding: 0; font-size: 0.64rem; text-align: center; }
     .wp span { white-space: nowrap; }
-  }
-  /* the finale lands in the empty sky above the people on the bench */
-  @media (max-width: 860px) {
-    #c6.sc-copy { top: calc(4.6rem + env(safe-area-inset-top)); bottom: auto; }
+    /* the finale lands in the empty sky above the people on the bench */
+    #c6.sc-copy { top: calc(5.2rem + env(safe-area-inset-top)); bottom: auto; }
     .scrim--top[data-scrim-for="c6"] {
       inset: 0 0 auto 0; height: 62svh;
       background: linear-gradient(180deg,
@@ -218,19 +242,44 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .btn { transition: none; }
+    .btn, .loader { transition: none; }
   }
 </style>
 </head>
 <body>
 
+<!-- one bench profile, traced from the bench itself, reused by the loader and the map -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="benchPath" d="M30.2,5 C28.2,5.1 26.1,5.6 24.2,6.3 C22.3,7.1 20.4,8.2 19,9.6 C17.6,11.1 16.5,13 15.9,15 C15.4,16.9 15.4,19.2 15.5,21.3 C15.7,23.3 16.3,25.4 16.8,27.4 C17.3,29.4 17.8,31.3 18.4,33.3 C19,35.3 19.6,37.2 20.2,39.1 C20.8,41.1 21.4,43 22.2,44.9 C22.9,46.8 23.7,48.7 24.5,50.5 C25.4,52.4 26.3,54.2 27,56.1 C27.8,58 28.6,59.8 29.2,61.8 C29.8,63.7 30.4,65.7 30.8,67.7 C31.3,69.7 31.6,71.8 32,73.8 C32.3,75.9 32.7,77.9 33,80 C33.2,82.1 33,84.7 33.7,86.3 C34.4,88 35.5,89.3 37.1,89.9 C38.8,90.5 41.5,89.9 43.7,89.9 C45.9,89.9 48.1,89.9 50.3,89.9 C52.5,89.9 54.7,89.9 56.9,89.9 C59.1,89.9 61.3,89.9 63.5,89.9 C65.7,89.9 67.9,89.9 70.1,89.9 C72.3,89.9 74.5,89.9 76.7,89.9 C78.9,89.9 81.1,89.9 83.3,89.9 C85.5,89.9 87.7,89.9 89.9,89.9 C92.1,89.9 94.3,89.9 96.5,89.9 C98.7,89.9 100.9,89.9 103.1,89.9 C105.3,89.9 107.5,89.9 109.7,89.9 C111.9,89.9 114.1,89.9 116.3,89.9 C118.5,89.9 120.7,89.9 122.9,89.9 C125.1,89.9 127.3,89.9 129.5,89.9 C131.7,89.9 133.9,89.9 136.1,89.9 C138.3,89.9 140.5,89.9 142.7,89.9 C144.9,89.9 147.1,89.9 149.3,89.9 C151.5,89.9 153.7,89.9 155.9,89.9 C158.1,89.9 161,90.8 162.5,89.9 C163.9,89.1 164,86.7 164.6,84.9 C165.1,83 165.3,80.7 165.7,78.7 C166.1,76.7 166.6,74.7 167.2,72.7 C167.7,70.8 168.3,68.8 169,66.9 C169.7,65 170.4,63.1 171.3,61.2 C172.2,59.4 173.1,57.6 174.3,55.9 C175.4,54.2 176.6,52.4 178.1,50.9 C179.6,49.4 182.1,48.5 183,46.9 C183.9,45.4 184.4,42.5 183.5,41.5 C182.5,40.4 179.4,40.5 177.4,40.7 C175.5,40.9 173.6,42 171.7,42.7 C169.7,43.3 167.8,44 165.9,44.7 C164,45.4 162.1,46 160.1,46.7 C158.2,47.3 156.3,47.9 154.3,48.5 C152.4,49.2 150.4,49.8 148.5,50.4 C146.5,51 144.6,51.6 142.6,52.1 C140.6,52.7 138.7,53.3 136.7,53.7 C134.7,54.2 132.6,54.6 130.5,54.8 C128.4,55.1 126.2,55.2 124.1,55.2 C121.9,55.2 119.8,55 117.7,54.8 C115.6,54.5 113.5,54.2 111.4,53.9 C109.4,53.5 107.4,53.1 105.4,52.6 C103.4,52.1 101.4,51.6 99.4,51.1 C97.4,50.6 95.4,50.1 93.5,49.5 C91.5,48.9 89.5,48.3 87.6,47.7 C85.7,47.1 83.7,46.5 81.8,45.8 C79.9,45 78,44.3 76.2,43.5 C74.3,42.6 72.5,41.8 70.7,40.7 C69,39.6 67.2,38.3 65.7,36.9 C64.2,35.5 62.7,33.7 61.5,32 C60.2,30.4 59.2,28.6 58.1,26.9 C57,25.1 56.1,23.3 55,21.6 C53.9,19.8 52.8,18.1 51.5,16.4 C50.3,14.7 48.9,12.9 47.4,11.5 C45.9,10 44.2,8.7 42.4,7.7 C40.6,6.7 38.7,6 36.7,5.6 C34.7,5.1 32.3,4.9 30.2,5 Z"/>
+    <clipPath id="benchClip"><path d="M30.2,5 C28.2,5.1 26.1,5.6 24.2,6.3 C22.3,7.1 20.4,8.2 19,9.6 C17.6,11.1 16.5,13 15.9,15 C15.4,16.9 15.4,19.2 15.5,21.3 C15.7,23.3 16.3,25.4 16.8,27.4 C17.3,29.4 17.8,31.3 18.4,33.3 C19,35.3 19.6,37.2 20.2,39.1 C20.8,41.1 21.4,43 22.2,44.9 C22.9,46.8 23.7,48.7 24.5,50.5 C25.4,52.4 26.3,54.2 27,56.1 C27.8,58 28.6,59.8 29.2,61.8 C29.8,63.7 30.4,65.7 30.8,67.7 C31.3,69.7 31.6,71.8 32,73.8 C32.3,75.9 32.7,77.9 33,80 C33.2,82.1 33,84.7 33.7,86.3 C34.4,88 35.5,89.3 37.1,89.9 C38.8,90.5 41.5,89.9 43.7,89.9 C45.9,89.9 48.1,89.9 50.3,89.9 C52.5,89.9 54.7,89.9 56.9,89.9 C59.1,89.9 61.3,89.9 63.5,89.9 C65.7,89.9 67.9,89.9 70.1,89.9 C72.3,89.9 74.5,89.9 76.7,89.9 C78.9,89.9 81.1,89.9 83.3,89.9 C85.5,89.9 87.7,89.9 89.9,89.9 C92.1,89.9 94.3,89.9 96.5,89.9 C98.7,89.9 100.9,89.9 103.1,89.9 C105.3,89.9 107.5,89.9 109.7,89.9 C111.9,89.9 114.1,89.9 116.3,89.9 C118.5,89.9 120.7,89.9 122.9,89.9 C125.1,89.9 127.3,89.9 129.5,89.9 C131.7,89.9 133.9,89.9 136.1,89.9 C138.3,89.9 140.5,89.9 142.7,89.9 C144.9,89.9 147.1,89.9 149.3,89.9 C151.5,89.9 153.7,89.9 155.9,89.9 C158.1,89.9 161,90.8 162.5,89.9 C163.9,89.1 164,86.7 164.6,84.9 C165.1,83 165.3,80.7 165.7,78.7 C166.1,76.7 166.6,74.7 167.2,72.7 C167.7,70.8 168.3,68.8 169,66.9 C169.7,65 170.4,63.1 171.3,61.2 C172.2,59.4 173.1,57.6 174.3,55.9 C175.4,54.2 176.6,52.4 178.1,50.9 C179.6,49.4 182.1,48.5 183,46.9 C183.9,45.4 184.4,42.5 183.5,41.5 C182.5,40.4 179.4,40.5 177.4,40.7 C175.5,40.9 173.6,42 171.7,42.7 C169.7,43.3 167.8,44 165.9,44.7 C164,45.4 162.1,46 160.1,46.7 C158.2,47.3 156.3,47.9 154.3,48.5 C152.4,49.2 150.4,49.8 148.5,50.4 C146.5,51 144.6,51.6 142.6,52.1 C140.6,52.7 138.7,53.3 136.7,53.7 C134.7,54.2 132.6,54.6 130.5,54.8 C128.4,55.1 126.2,55.2 124.1,55.2 C121.9,55.2 119.8,55 117.7,54.8 C115.6,54.5 113.5,54.2 111.4,53.9 C109.4,53.5 107.4,53.1 105.4,52.6 C103.4,52.1 101.4,51.6 99.4,51.1 C97.4,50.6 95.4,50.1 93.5,49.5 C91.5,48.9 89.5,48.3 87.6,47.7 C85.7,47.1 83.7,46.5 81.8,45.8 C79.9,45 78,44.3 76.2,43.5 C74.3,42.6 72.5,41.8 70.7,40.7 C69,39.6 67.2,38.3 65.7,36.9 C64.2,35.5 62.7,33.7 61.5,32 C60.2,30.4 59.2,28.6 58.1,26.9 C57,25.1 56.1,23.3 55,21.6 C53.9,19.8 52.8,18.1 51.5,16.4 C50.3,14.7 48.9,12.9 47.4,11.5 C45.9,10 44.2,8.7 42.4,7.7 C40.6,6.7 38.7,6 36.7,5.6 C34.7,5.1 32.3,4.9 30.2,5 Z"/></clipPath>
+    <pattern id="layers" width="200" height="2.6" patternUnits="userSpaceOnUse"><rect width="200" height="2.6" fill="#DDE5F0"/><rect y="2.0" width="200" height="0.6" fill="#9DAECB"/></pattern>
+  </defs>
+</svg>
+
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <img class="loader__logo" src="assets/upa-logo.png" alt="울산항만공사" width="485" height="129">
+  <div class="loader__bench print-host" aria-hidden="true">
+    <svg viewBox="0 0 200 96">
+      <use href="#benchPath" class="ghost"/>
+      <g clip-path="url(#benchClip)"><rect class="printed" x="0" y="96" width="200" height="96" fill="url(#layers)"/></g>
+      <use href="#benchPath" class="edge"/>
+      <line class="bed" x1="4" y1="91" x2="196" y2="91"/>
+      <g class="noz"><rect x="-3" y="-11" width="6" height="8" rx="1"/><path d="M-1.6,-3 L1.6,-3 L0,0 Z"/></g>
+    </svg>
+  </div>
+  <p class="loader__pct"><output id="loadPct">0%</output></p>
+  <p class="loader__what">벤치를 출력하는 중입니다</p>
+  <p class="loader__note">고화질 영상을 불러오고 있어요. Wi‑Fi가 아니면 데이터가 사용될 수 있어요.</p>
+  <button class="btn btn--ghost loader__skip" type="button" id="loadSkip">기다리지 않고 보기</button>
+</div>
+
 <span data-sc-progress></span>
 <div class="sc-grain" aria-hidden="true"></div>
 
 <header class="bar">
-  <a class="mark" href="#top" data-goto="0" aria-label="바다에서 온 벤치, 처음으로">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1D3B86"/><rect x="7" y="9" width="18" height="3" rx="1" fill="#F2F5F4"/><rect x="7" y="14" width="18" height="3" rx="1" fill="#F2F5F4"/><rect x="9" y="17" width="2" height="7" fill="#F2F5F4"/><rect x="21" y="17" width="2" height="7" fill="#F2F5F4"/></svg>
-    바다에서 온 벤치
+  <a class="mark" href="#top" data-goto="0" aria-label="울산항만공사, 처음으로">
+    <img src="assets/upa-logo.png" alt="울산항만공사" width="485" height="129">
   </a>
   <button class="btn" type="button" data-open-sheet>분리배출 함께하기</button>
 </header>
@@ -238,75 +287,71 @@
 <main id="top" data-sc-mode="worldflight" data-sc-seam="0.16">
 
   <div data-sc-world aria-hidden="true">
-    <div data-sc-segment data-sc-w="1.1" data-sc-linger="0.2" data-sc-waypoint="이 벤치">
+    <div data-sc-segment data-sc-w="0.9">
       <img class="sc-world__poster" src="assets/p0.webp" alt="" decoding="async">
-      <video data-sc-scrub data-sc-src="assets/leg0.mp4" muted playsinline preload="none"></video>
+      <video data-sc-scrub data-sc-src="assets/leg0.mp4" data-bytes="3349440" muted playsinline preload="none"></video>
     </div>
-    <div data-sc-segment data-sc-w="1.1" data-sc-linger="0.2" data-sc-waypoint="결">
+    <div data-sc-segment data-sc-w="1">
       <img class="sc-world__poster" src="assets/p1.webp" alt="" decoding="async">
-      <video data-sc-scrub data-sc-src="assets/leg1.mp4" muted playsinline preload="none"></video>
+      <video data-sc-scrub data-sc-src="assets/leg1.mp4" data-bytes="7401440" muted playsinline preload="none"></video>
     </div>
-    <div data-sc-segment data-sc-w="1.1" data-sc-linger="0.2" data-sc-waypoint="항만">
+    <div data-sc-segment data-sc-w="1">
       <img class="sc-world__poster" src="assets/p2.webp" alt="" decoding="async">
-      <video data-sc-scrub data-sc-src="assets/leg2.mp4" muted playsinline preload="none"></video>
+      <video data-sc-scrub data-sc-src="assets/leg2.mp4" data-bytes="7940962" muted playsinline preload="none"></video>
     </div>
-    <div data-sc-segment data-sc-w="1.1" data-sc-linger="0.2" data-sc-waypoint="전처리">
+    <div data-sc-segment data-sc-w="1">
       <img class="sc-world__poster" src="assets/p3.webp" alt="" decoding="async">
-      <video data-sc-scrub data-sc-src="assets/leg3.mp4" muted playsinline preload="none"></video>
+      <video data-sc-scrub data-sc-src="assets/leg3.mp4" data-bytes="6316722" muted playsinline preload="none"></video>
     </div>
-    <div data-sc-segment data-sc-w="1.1" data-sc-linger="0.2" data-sc-waypoint="펠릿">
+    <div data-sc-segment data-sc-w="1">
       <img class="sc-world__poster" src="assets/p4.webp" alt="" decoding="async">
-      <video data-sc-scrub data-sc-src="assets/leg4.mp4" muted playsinline preload="none"></video>
+      <video data-sc-scrub data-sc-src="assets/leg4.mp4" data-bytes="5040716" muted playsinline preload="none"></video>
     </div>
-    <div data-sc-segment data-sc-w="1.76" data-sc-linger="0.4" data-sc-waypoint="프린팅">
+    <div data-sc-segment data-sc-w="1.6" data-sc-linger="0.15">
       <img class="sc-world__poster" src="assets/p5.webp" alt="" decoding="async">
-      <video data-sc-scrub data-sc-src="assets/leg5.mp4" muted playsinline preload="none"></video>
+      <video data-sc-scrub data-sc-src="assets/leg5.mp4" data-bytes="7953559" muted playsinline preload="none"></video>
     </div>
-    <div data-sc-segment data-sc-w="1.1" data-sc-linger="0.3" data-sc-waypoint="다시 벤치">
+    <div data-sc-segment data-sc-w="1">
       <img class="sc-world__poster" src="assets/p6.webp" alt="" decoding="async">
-      <video data-sc-scrub data-sc-src="assets/leg6.mp4" muted playsinline preload="none"></video>
+      <video data-sc-scrub data-sc-src="assets/leg6.mp4" data-bytes="3201806" muted playsinline preload="none"></video>
     </div>
   </div>
 
-  <!-- track: legs own [0,1.1) [1.1,2.2) [2.2,3.3) [3.3,4.4) [4.4,5.5) [5.5,7.26) [7.26,8.36) of 8.36 -->
+  <!-- track (viewport-heights): legs start 0 0.9 1.9 2.9 3.9 4.9 6.5, end 7.5.
+       stops: 0 | 1.99 harbour | 2.99 washing | 3.99 pellets | 6.59 printed | 7.5 bench.
+       each copy window opens 0.35 before its stop and closes 0.45 after it. -->
   <div data-sc-world-copy>
-    <div class="scrim scrim--top" data-scrim-for="c0"></div>
-    <div class="scrim scrim--trail" data-scrim-for="c1"></div>
-    <div class="scrim scrim--lead" data-scrim-for="c2"></div>
+    <div class="scrim scrim--top"   data-scrim-for="c0"></div>
+    <div class="scrim scrim--lead"  data-scrim-for="c2"></div>
     <div class="scrim scrim--trail" data-scrim-for="c3"></div>
-    <div class="scrim scrim--lead" data-scrim-for="c4"></div>
-    <div class="scrim scrim--lead" data-scrim-for="c5"></div>
-    <div class="scrim scrim--top" data-scrim-for="c6"></div>
+    <div class="scrim scrim--lead"  data-scrim-for="c4"></div>
+    <div class="scrim scrim--lead"  data-scrim-for="c5"></div>
+    <div class="scrim scrim--top"   data-scrim-for="c6"></div>
 
     <div id="c0" class="sc-copy sc-copy--lead say say--top" data-sc-copy data-sc-window="hero">
-      <span class="tag">항만 자원순환 프로젝트</span>
-      <h1>이 벤치는<br>항만에서 왔습니다</h1>
-      <p>항만에서 쓰고 난 로프와 안전모가 어떻게 벤치가 되었는지 보여 드릴게요.</p>
+      <span class="tag">울산항만공사 자원순환 프로젝트</span>
+      <h1>이 벤치는<br>울산항에서 왔습니다</h1>
+      <p>울산항에서 쓰고 난 로프와 안전모가 어떻게 벤치가 되었는지 보여 드릴게요.</p>
     </div>
 
-    <div id="c1" class="sc-copy sc-copy--trail say" data-sc-copy data-sc-window="0.09 0.19">
-      <h2>가까이 보면 보이는 결</h2>
-      <p>표면의 가는 결은 3D 프린터가 녹인 재생 플라스틱을 한 층씩 쌓아 올린 자국입니다.</p>
+    <div id="c2" class="sc-copy sc-copy--lead say" data-sc-copy data-sc-window="0.2187 0.3253 0.4 0.45">
+      <h2>울산항에서 쓰고 난<br>로프와 안전모</h2>
+      <p>배를 묶던 계류 로프와 항만 현장에서 쓰던 안전모가 수명을 다하면, 버리지 않고 따로 모읍니다.</p>
     </div>
 
-    <div id="c2" class="sc-copy sc-copy--lead say" data-sc-copy data-sc-window="0.205 0.32">
-      <h2>항만에서 쓰고 난 로프와 안전모</h2>
-      <p>배를 묶던 계류 로프와 현장에서 쓰던 안전모가 수명을 다하면, 버리지 않고 따로 모읍니다.</p>
-    </div>
-
-    <div id="c3" class="sc-copy sc-copy--trail say" data-sc-copy data-sc-window="0.335 0.45">
+    <div id="c3" class="sc-copy sc-copy--trail say" data-sc-copy data-sc-window="0.352 0.4587 0.4 0.45">
       <h2>자르고, 씻고, 말립니다</h2>
       <p>모은 로프와 안전모를 잘게 절단하고 세척한 뒤 탈수·건조합니다. 살균과 탈취도 함께 거칩니다.</p>
     </div>
 
-    <div id="c4" class="sc-copy sc-copy--lead say" data-sc-copy data-sc-window="0.465 0.585">
+    <div id="c4" class="sc-copy sc-copy--lead say" data-sc-copy data-sc-window="0.4853 0.592 0.4 0.45">
       <h2>쌀알만 한 펠릿으로</h2>
       <p>깨끗해진 소재를 녹여 작은 알갱이, 펠릿으로 만듭니다. 이 벤치에는 PA6와 PP 재생 펠릿이 쓰였습니다.</p>
     </div>
 
-    <div id="c5" class="sc-copy sc-copy--lead say" data-sc-copy data-sc-window="0.672 0.86 0.25 0.25">
+    <div id="c5" class="sc-copy sc-copy--lead say" data-sc-copy data-sc-window="0.832 0.9387 0.4 0.45">
       <h2>한 층씩, 벤치가 됩니다</h2>
-      <p>펠릿을 다시 녹여 대형 3D 프린터로 한 층씩 쌓아 올렸습니다. 조각을 이어 붙이지 않은, 하나로 이어진 벤치입니다.</p>
+      <p>펠릿을 다시 녹여 대형 3D 프린터로 한 층씩 쌓아 올렸습니다. 표면의 가는 결이 바로 그 층입니다.</p>
     </div>
 
     <div id="c6" class="sc-copy sc-copy--lead say say--top arrive" data-sc-copy data-sc-window="finale">
@@ -316,7 +361,7 @@
       </div>
       <div class="arrive__acts">
         <button class="btn" type="button" data-open-sheet>분리배출 함께하기</button>
-        <a class="btn btn--ghost" href="#" data-bench-map>다른 지역 벤치 찾기</a>
+        <img class="arrive__by" src="assets/upa-logo.png" alt="울산항만공사" width="485" height="129">
       </div>
     </div>
   </div>
@@ -324,34 +369,28 @@
   <div data-sc-spacer aria-hidden="true"></div>
 </main>
 
-<!-- signature move: the bench prints itself. The nav is the bench's side
-     profile; scroll lays down its layers from the bed upward, a nozzle tracks
-     the current layer, and arriving completes one bench. The waypoints beside
-     it fly to each stage of the flight. -->
-<nav class="map" aria-label="벤치가 만들어진 과정">
+<!-- signature move: the bench prints itself. The nav is the bench's own side
+     profile; each stop lays down more layers from the bed upward, a nozzle
+     tracks the current layer, and arriving completes one bench. -->
+<nav class="map print-host" aria-label="벤치가 만들어진 과정">
   <div class="print" aria-hidden="true">
     <svg viewBox="0 0 200 96" preserveAspectRatio="xMidYMax meet">
-      <defs>
-        <clipPath id="benchShape"><path id="benchPath" d="M20,90 C24,74 22,62 15,42 C10,24 15,8 31,6 C45,4 51,18 57,34 C65,52 82,57 112,55 C142,53 165,45 184,41 C193,40 195,47 189,53 C181,61 178,76 182,90 Z"/></clipPath>
-        <pattern id="layers" width="200" height="2.6" patternUnits="userSpaceOnUse"><rect width="200" height="2.6" fill="#FFFFFF"/><rect y="2.05" width="200" height="0.55" fill="#C9D2E2"/></pattern>
-      </defs>
       <use href="#benchPath" class="ghost"/>
-      <g clip-path="url(#benchShape)"><rect id="printed" x="0" y="96" width="200" height="96" fill="url(#layers)"/></g>
-      <use href="#benchPath" class="edge" id="edge"/>
+      <g clip-path="url(#benchClip)"><rect class="printed" x="0" y="96" width="200" height="96" fill="url(#layers)"/></g>
+      <use href="#benchPath" class="edge"/>
       <line class="bed" x1="4" y1="91" x2="196" y2="91"/>
-      <g id="nozzle"><rect x="-3" y="-11" width="6" height="8" rx="1"/><path d="M-1.6,-3 L1.6,-3 L0,0 Z"/></g>
+      <g class="noz"><rect x="-3" y="-11" width="6" height="8" rx="1"/><path d="M-1.6,-3 L1.6,-3 L0,0 Z"/></g>
     </svg>
   </div>
   <div class="map__side">
     <p class="map__title">벤치 프린팅 <output id="mapCount" aria-live="off">0%</output></p>
     <ol>
     <li><button class="wp" type="button" data-goto="0"><i aria-hidden="true"></i><span>이 벤치</span></button></li>
-    <li><button class="wp" type="button" data-goto="1"><i aria-hidden="true"></i><span>결</span></button></li>
-    <li><button class="wp" type="button" data-goto="2"><i aria-hidden="true"></i><span>항만</span></button></li>
-    <li><button class="wp" type="button" data-goto="3"><i aria-hidden="true"></i><span>전처리</span></button></li>
-    <li><button class="wp" type="button" data-goto="4"><i aria-hidden="true"></i><span>펠릿</span></button></li>
-    <li><button class="wp" type="button" data-goto="5"><i aria-hidden="true"></i><span>프린팅</span></button></li>
-    <li><button class="wp" type="button" data-goto="6"><i aria-hidden="true"></i><span>다시 벤치</span></button></li>
+    <li><button class="wp" type="button" data-goto="1"><i aria-hidden="true"></i><span>울산항</span></button></li>
+    <li><button class="wp" type="button" data-goto="2"><i aria-hidden="true"></i><span>전처리</span></button></li>
+    <li><button class="wp" type="button" data-goto="3"><i aria-hidden="true"></i><span>펠릿</span></button></li>
+    <li><button class="wp" type="button" data-goto="4"><i aria-hidden="true"></i><span>프린팅</span></button></li>
+    <li><button class="wp" type="button" data-goto="5"><i aria-hidden="true"></i><span>다시 벤치</span></button></li>
     </ol>
   </div>
 </nav>
@@ -377,99 +416,229 @@
 <script src="scrollcraft.js"></script>
 <script>
 (function () {
-  var root = document.querySelector('[data-sc-mode="worldflight"]');
-  window.__sc = ScrollCraft.mount(document);
-
-  function relayout() { dispatchEvent(new Event('resize')); }
-  addEventListener('load', relayout);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
-
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.querySelector('[data-sc-mode="worldflight"]');
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  scrollTo(0, 0);
 
-  // ---- track geometry, read from the same attributes the engine reads
-  var segs = Array.prototype.map.call(root.querySelectorAll('[data-sc-segment]'), function (el) {
-    return parseFloat(el.getAttribute('data-sc-w')) || 1.3;
-  });
-  var starts = [], run = 0;
-  segs.forEach(function (w) { starts.push(run); run += w; });
-  var total = run;
-  var count = document.getElementById('mapCount');
-  var map = document.querySelector('.map');
-  var wps = Array.prototype.slice.call(document.querySelectorAll('.wp'));
-  var printed = document.getElementById('printed');
-  var nozzle = document.getElementById('nozzle');
-  // track positions (viewport-heights) where each stage is on screen with its copy open
-  var landT = [0, 1.2, 2.25, 3.3, 4.4, 6.5, 8.36];
-  var BED = 90, TOP = 4, LAYER = 2.6;       // svg units: bed line, highest point, layer pitch
-  var lastPct = -1, lastCur = -1;
-
-  function top() { return root.getBoundingClientRect().top + scrollY; }
-
-  function tick() {
-    var vh = innerHeight || 1;
-    var t = Math.min(Math.max((scrollY - top()) / vh, 0), total);
-    var p = t / total;
-    // print height snaps to whole layers, the way a printer actually builds
-    var h = (BED - TOP) * p;
-    var layers = Math.floor(h / LAYER);
-    var yTop = p >= 0.995 ? 0 : BED - layers * LAYER;
-    printed.setAttribute('y', yTop.toFixed(2));
-    // the nozzle sweeps across the current layer as the visitor scrolls
-    var sweep = (h / LAYER) % 1;
-    var dir = layers % 2 ? 1 - sweep : sweep;
-    var nx = 22 + dir * 160;
-    nozzle.setAttribute('transform', 'translate(' + nx.toFixed(1) + ',' + (BED - layers * LAYER).toFixed(2) + ')');
-
-    var pct = Math.round(p * 100);
-    if (pct !== lastPct) {
-      count.textContent = pct + '%';
-      map.classList.toggle('is-done', p >= 0.995);
-      lastPct = pct;
-    }
-    var cur = 0;
-    for (var i = 0; i < landT.length; i++) if (t >= landT[i] - 0.45) cur = i;
-    if (cur !== lastCur) {
-      wps.forEach(function (b, i) {
-        if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-        b.classList.toggle('is-past', i < cur);
-      });
-      lastCur = cur;
-    }
-    // scrims follow their copy block's opacity, which the engine writes inline
-    scrims.forEach(function (s) { s.el.style.opacity = s.copy.style.opacity || '0'; });
-    requestAnimationFrame(tick);
+  // ---- the bench print, shared by the loader and the map ------------------
+  var BED = 90, TOP = 5.0, LAYER = 2.6, X0 = 18, X1 = 182;
+  function printer(host) {
+    var rect = host.querySelector('.printed'), noz = host.querySelector('.noz');
+    var last = -1;
+    return function (p) {
+      p = Math.min(Math.max(p, 0), 1);
+      if (Math.abs(p - last) < 0.0005) return;
+      last = p;
+      var h = (BED - TOP) * p, layers = Math.floor(h / LAYER);
+      rect.setAttribute('y', (p >= 0.995 ? 0 : BED - layers * LAYER).toFixed(2));
+      var sweep = (h / LAYER) % 1, dir = layers % 2 ? 1 - sweep : sweep;
+      noz.setAttribute('transform', 'translate(' + (X0 + dir * (X1 - X0)).toFixed(1) + ',' + (BED - layers * LAYER).toFixed(2) + ')');
+      host.classList.toggle('is-done', p >= 0.995);
+    };
   }
-  var scrims = Array.prototype.map.call(document.querySelectorAll('[data-scrim-for]'), function (el) {
-    return { el: el, copy: document.getElementById(el.getAttribute('data-scrim-for')) };
-  });
-  requestAnimationFrame(tick);
 
-  // ---- fly to a waypoint: land where the copy for that leg is fully open
-  document.querySelectorAll('[data-goto]').forEach(function (b) {
-    b.addEventListener('click', function (e) {
-      e.preventDefault();
-      var i = +b.getAttribute('data-goto');
-      var y = top() + Math.min(landT[i], total) * innerHeight;
-      scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+  // ---- loading: fetch every clip once, then play them from memory ---------
+  var loader = document.getElementById('loader');
+  var loadPct = document.getElementById('loadPct');
+  var skip = document.getElementById('loadSkip');
+  var loadPrint = printer(loader);
+  var vids = Array.prototype.slice.call(root.querySelectorAll('video[data-sc-src]'));
+  var started = false, ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var got = vids.map(function () { return 0; });
+  var want = vids.map(function (v) { return +v.getAttribute('data-bytes') || 1; });
+  var shown = 0, target = 0;
+  function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
+  (function ease() {            // the counter glides toward the bytes received
+    if (started && shown >= 0.999) return;
+    shown += (target - shown) * 0.18;
+    if (target - shown < 0.002) shown = target;
+    loadPrint(shown);
+    loadPct.textContent = Math.floor(shown * 100) + '%';
+    requestAnimationFrame(ease);
+  })();
+
+  function grab(v, i) {
+    var url = v.getAttribute('data-sc-src');
+    return fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function (r) {
+      if (!r.ok) throw new Error(url + ' ' + r.status);
+      var len = +r.headers.get('content-length');
+      if (len) want[i] = len;
+      if (!r.body || !r.body.getReader) return r.blob().then(function (b) { got[i] = want[i]; target = sum(got) / sum(want); return b; });
+      var rd = r.body.getReader(), parts = [];
+      return (function pump() {
+        return rd.read().then(function (x) {
+          if (x.done) return new Blob(parts, { type: 'video/mp4' });
+          parts.push(x.value); got[i] += x.value.length;
+          target = Math.min(sum(got) / sum(want), 0.99);
+          return pump();
+        });
+      })();
+    }).then(function (blob) {
+      v.setAttribute('data-sc-src', URL.createObjectURL(blob));
     });
-  });
+  }
+  var skipTimer = setTimeout(function () { skip.classList.add('is-shown'); }, 9000);
+  skip.addEventListener('click', function () { if (ctrl) ctrl.abort(); start(); });
+  Promise.all(vids.map(grab)).then(function () { target = 1; setTimeout(start, 450); })
+    .catch(function () { start(); });
 
-  // ---- the participation sheet
-  var sheet = document.getElementById('sheet');
-  document.querySelectorAll('[data-open-sheet]').forEach(function (b) {
-    b.addEventListener('click', function () { sheet.showModal(); });
-  });
-  sheet.querySelector('[data-close-sheet]').addEventListener('click', function () { sheet.close(); });
-  sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.close(); });
+  // ---- the page itself ----------------------------------------------------
+  function start() {
+    if (started) return;
+    started = true;
+    clearTimeout(skipTimer);
+    window.__sc = ScrollCraft.mount(document);
+    function relayout() { dispatchEvent(new Event('resize')); }
+    relayout();
+    addEventListener('load', relayout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+    var first = vids[0];
+    var done = false;
+    function reveal() { if (done) return; done = true; loader.classList.add('is-gone'); loader.setAttribute('aria-hidden', 'true'); }
+    first.addEventListener('loadeddata', function () { setTimeout(reveal, 150); });
+    setTimeout(reveal, 1200);
+    run();
+  }
 
-  // TODO(project): replace with the real installed-bench map URL
-  var BENCH_MAP_URL = '';
-  document.querySelectorAll('[data-bench-map]').forEach(function (a) {
-    if (BENCH_MAP_URL) { a.href = BENCH_MAP_URL; return; }
-    a.addEventListener('click', function (e) { e.preventDefault(); });
-    a.setAttribute('aria-disabled', 'true');
-    a.title = '설치 지역 지도 주소를 연결해 주세요';
-  });
+  function run() {
+    var segs = Array.prototype.map.call(root.querySelectorAll('[data-sc-segment]'), function (el) {
+      return parseFloat(el.getAttribute('data-sc-w')) || 1;
+    });
+    var total = segs.reduce(function (a, b) { return a + b; }, 0);
+    // where each stop lands, in viewport-heights: just past the seam into the
+    // leg that opens on that stage, so one clean frame of it is on screen
+    var stops = [0, 1.99, 2.99, 3.99, 6.59, total];
+    var PEAK = [3.9, 6.5];
+    var count = document.getElementById('mapCount');
+    var map = document.querySelector('.map');
+    var mapPrint = printer(map);
+    var wps = Array.prototype.slice.call(document.querySelectorAll('.wp'));
+    var sheet = document.getElementById('sheet');
+    var scrims = Array.prototype.map.call(document.querySelectorAll('[data-scrim-for]'), function (el) {
+      return { el: el, copy: document.getElementById(el.getAttribute('data-scrim-for')) };
+    });
+    var lastPct = -1, lastCur = -1;
+    var idx = 0, anim = null, lockUntil = 0, queued = 0;
+
+    function top() { return root.getBoundingClientRect().top + scrollY; }
+    function tNow() { return Math.min(Math.max((scrollY - top()) / (innerHeight || 1), 0), total); }
+    function yOf(t) { return Math.round(top() + t * innerHeight); }
+
+    (function tick() {
+      var t = tNow(), p = t / total;
+      mapPrint(p);
+      var pct = Math.round(p * 100);
+      if (pct !== lastPct) { count.textContent = pct + '%'; lastPct = pct; }
+      var cur = idx;
+      if (cur !== lastCur) {
+        wps.forEach(function (b, i) {
+          if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+          b.classList.toggle('is-past', i < cur);
+        });
+        lastCur = cur;
+      }
+      scrims.forEach(function (s) { s.el.style.opacity = s.copy.style.opacity || '0'; });
+      requestAnimationFrame(tick);
+    })();
+
+    // ---- one stop per gesture ---------------------------------------------
+    function easeInOut(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+    function go(i, instant) {
+      i = Math.max(0, Math.min(stops.length - 1, i));
+      var from = scrollY, to = yOf(stops[i]);
+      var t0 = tNow(), t1 = stops[i], dt = Math.abs(t1 - t0);
+      idx = i;
+      if (anim) cancelAnimationFrame(anim);
+      anim = null;
+      if (instant || reduce || dt < 0.01) { scrollTo(0, to); lockUntil = performance.now() + 250; return; }
+      var dur = Math.min(Math.max(700 + 1100 * dt, 1300), 3600);
+      var lo = Math.min(t0, t1), hi = Math.max(t0, t1);
+      if (lo < PEAK[1] && hi > PEAK[0]) dur = Math.min(dur * 1.25, 4600);   // the peak gets the most time
+      var s = performance.now();
+      (function step(now) {
+        var k = Math.min((now - s) / dur, 1);
+        scrollTo(0, Math.round(from + (to - from) * easeInOut(k)));
+        if (k < 1) { anim = requestAnimationFrame(step); return; }
+        anim = null;
+        lockUntil = performance.now() + 280;
+        if (queued) { var q = queued; queued = 0; go(idx + q); }
+      })(s);
+    }
+    function nudge(dir) {
+      if (sheet.open) return;
+      if (anim) { queued = dir; return; }
+      if (performance.now() < lockUntil) return;
+      go(idx + dir);
+    }
+
+    // wheel and trackpads: one notch or one flick is one stop
+    var acc = 0, accTimer = 0;
+    addEventListener('wheel', function (e) {
+      if (sheet.open) return;
+      e.preventDefault();
+      if (anim || performance.now() < lockUntil) { lockUntil = Math.max(lockUntil, performance.now() + 220); acc = 0; return; }
+      acc += e.deltaY;
+      clearTimeout(accTimer); accTimer = setTimeout(function () { acc = 0; }, 180);
+      if (Math.abs(acc) > 28) { var d = acc > 0 ? 1 : -1; acc = 0; go(idx + d); }
+    }, { passive: false });
+
+    // touch: a swipe is a stop; native scrolling is held so nothing drifts
+    var y0 = null, x0 = null;
+    addEventListener('touchstart', function (e) {
+      if (sheet.open || e.touches.length > 1) { y0 = null; return; }
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX;
+    }, { passive: true });
+    addEventListener('touchmove', function (e) {
+      if (sheet.open) return;
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    addEventListener('touchend', function (e) {
+      if (y0 === null) return;
+      var t = e.changedTouches[0], dy = y0 - t.clientY, dx = x0 - t.clientX;
+      y0 = null;
+      if (Math.abs(dy) > 32 && Math.abs(dy) > Math.abs(dx)) nudge(dy > 0 ? 1 : -1);
+    }, { passive: true });
+
+    addEventListener('keydown', function (e) {
+      if (sheet.open || e.altKey || e.ctrlKey || e.metaKey) return;
+      var k = e.key, tag = (e.target && e.target.tagName) || '';
+      if (k === ' ' && (tag === 'BUTTON' || tag === 'A')) return;
+      var d = (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) ? 1
+            : (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) ? -1 : 0;
+      if (k === 'Home') { e.preventDefault(); go(0); return; }
+      if (k === 'End') { e.preventDefault(); go(stops.length - 1); return; }
+      if (d) { e.preventDefault(); nudge(d); }
+    });
+
+    // anything else that scrolls the page (a scrollbar drag, find-in-page)
+    // settles on the nearest stop once it stops moving
+    var idle = 0;
+    addEventListener('scroll', function () {
+      if (anim) return;
+      clearTimeout(idle);
+      idle = setTimeout(function () {
+        if (anim || sheet.open) return;
+        var t = tNow(), best = 0;
+        for (var i = 1; i < stops.length; i++) if (Math.abs(stops[i] - t) < Math.abs(stops[best] - t)) best = i;
+        if (Math.abs(stops[best] - t) > 0.01) go(best);
+      }, 180);
+    }, { passive: true });
+    addEventListener('resize', function () { if (!anim) go(idx, true); });
+
+    document.querySelectorAll('[data-goto]').forEach(function (b) {
+      b.addEventListener('click', function (e) { e.preventDefault(); go(+b.getAttribute('data-goto')); });
+    });
+
+    // ---- the participation sheet
+    document.querySelectorAll('[data-open-sheet]').forEach(function (b) {
+      b.addEventListener('click', function () { sheet.showModal(); });
+    });
+    sheet.querySelector('[data-close-sheet]').addEventListener('click', function () { sheet.close(); });
+    sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.close(); });
+
+    window.__stops = { go: go, get idx() { return idx; }, stops: stops, t: tNow };
+  }
 })();
 </script>
 </body>
