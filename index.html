@@ -212,8 +212,35 @@
   .sheet__foot { margin-top: var(--sc-6); display: flex; justify-content: flex-end; gap: var(--sc-3); flex-wrap: wrap; }
   .sheet__note { font-size: var(--sc-t-xs); margin-top: var(--sc-5) !important; }
 
+
+  /* ---------------------------------------------- desktop: 9:16 column --- */
+  .desk-side { display: none; }
+  @media (min-width: 861px) and (min-aspect-ratio: 3/4) {
+    :root { --col: min(100vw, 56.25vh); --col-l: calc(50vw - var(--col) / 2); }
+    html { background: #E9EEF4; }
+    body { background: #E9EEF4; }
+    .sc-world, .sc-world__copy, .sc-grain, .bar, [data-sc-progress] {
+      left: var(--col-l) !important; right: auto !important; width: var(--col) !important;
+    }
+    .sc-world { box-shadow: 0 30px 80px -30px rgb(20 33 61 / 0.35), 0 0 0 1px rgb(20 33 61 / 0.06); }
+    .map { left: var(--col-l) !important; right: auto !important; width: var(--col) !important; }
+    .sc-world__copy .say h1 { font-size: 2.05rem; }
+    .desk-side {
+      display: flex; flex-direction: column; justify-content: center; gap: 1.1rem;
+      position: fixed; top: 0; bottom: 0; z-index: 1;
+      width: calc(var(--col-l) - 4rem); max-width: 20rem;
+      color: var(--sc-ink);
+    }
+    .desk-side--l { right: calc(50vw + var(--col) / 2 + 3rem); align-items: flex-end; text-align: right; }
+    .desk-side--r { left: calc(50vw + var(--col) / 2 + 3rem); align-items: flex-start; }
+    .desk-side img.logo { height: 2.4rem; width: auto; }
+    .desk-side h2 { margin: 0; font-size: 1.35rem; line-height: 1.35; letter-spacing: -0.02em; }
+    .desk-side p { margin: 0; color: var(--sc-ink-soft); font-size: 0.92rem; line-height: 1.6; }
+    .desk-side img.qr { width: 9.5rem; height: 9.5rem; border-radius: 12px; background: #fff; padding: 0.5rem; box-shadow: var(--sc-e1); }
+  }
+  @media (min-width: 861px) and (min-aspect-ratio: 3/4) and (max-width: 1100px) { .desk-side { display: none; } }
   /* ------------------------------------------------------------ phones --- */
-  @media (max-width: 860px) {
+  @media (max-width: 860px), (min-aspect-ratio: 3/4) {
     .bar .btn { display: none; }
     .mark img { height: 1.45rem; }
     .say, .sc-copy { max-width: none; }
@@ -288,6 +315,16 @@
 
 <span data-sc-progress></span>
 <div class="sc-grain" aria-hidden="true"></div>
+
+<aside class="desk-side desk-side--l" aria-hidden="true">
+  <img class="logo" src="assets/upa-logo.png" alt="" width="485" height="129">
+  <h2>바다에서 온 벤치</h2>
+  <p>울산항만공사 자원순환 프로젝트</p>
+</aside>
+<aside class="desk-side desk-side--r">
+  <img class="qr" src="assets/qr.png" alt="휴대폰으로 여는 QR 코드" width="1080" height="1080">
+  <p>휴대폰 카메라로 스캔하면<br>세로 화면으로 볼 수 있어요.</p>
+</aside>
 
 <header class="bar">
   <button class="btn" type="button" data-open-sheet>분리배출 함께하기</button>
