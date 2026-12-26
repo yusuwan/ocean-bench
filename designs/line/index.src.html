@@ -33,9 +33,14 @@ h1,h2{margin:0;font-weight:650;font-size:clamp(30px,8.6vw,38px);line-height:1.28
 .pill{display:inline-flex;align-items:center;gap:9px;min-height:48px;margin-top:26px;padding:0 20px;border-radius:24px;background:#ffffff1a;border:1px solid #ffffff59;font-weight:550}
 .pill svg,#mute svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #hello{white-space:pre-line}
+#picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px;--i:1.8}
+#picks button{display:grid;justify-items:center;align-content:center;gap:6px;height:clamp(112px,20vh,150px);border-radius:18px;border:1.5px solid #ffffff66;background:#ffffff12;font-weight:600;transition:background .25s,color .25s,border-color .25s}
+#picks svg{width:60px;height:60px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#picks button[aria-pressed=true]{background:#fff;border-color:#fff;color:#1d3b86}
+#ans{white-space:pre-line}#stage.quiet #s6>.pill{pointer-events:none}
 #cue{position:absolute;left:0;right:0;top:71%;margin:0;max-width:none;text-align:center;font-size:28px;font-weight:500;letter-spacing:.02em}
 /* once the hands or the breath are busy, the words step back */
-#stage.quiet #s1>h2,#stage.quiet #s2>*{opacity:0;transition:opacity .6s}
+#stage.quiet #s6>h2,#stage.quiet #s6>.pill,#stage.quiet #s2>*{opacity:0;transition:opacity .6s}
 #s5{color:#0e1e3a;padding-top:calc(env(safe-area-inset-top,0px) + 24px)}
 #s5 :focus-visible{outline-color:var(--blue)}
 #s5 img{display:block;width:138px;margin-bottom:20px}
@@ -67,30 +72,36 @@ dialog .main{width:100%;margin-top:18px}
   <canvas id="art" role="img" aria-label="한 줄의 선이 수평선, 벤치, 로프와 안전모로 바뀌는 그림"></canvas>
 
   <section class="scene" id="s0">
-    <h1>잠깐,<br>쉬었다 가세요</h1>
-    <p id="hello"></p>
-    <button class="pill" id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>파도 소리 켜기</span></button>
+    <h1>이 벤치에는<br>두 가지 물건이<br>숨어 있습니다</h1>
+    <p>무엇인지 맞혀 보세요.</p>
   </section>
   <section class="scene" id="s1">
-    <h2>파도에 맞춰,<br>숨 한 번</h2>
-    <p id="cue">들이쉬고</p>
+    <h2>벤치를 손끝으로<br>쓸어 보세요</h2>
+    <p>가는 결이 느껴지시나요?<br>한 층씩 쌓아 올린 흔적입니다.</p>
+  </section>
+  <section class="scene" id="s3">
+    <h2>무엇이<br>숨어 있을까요?</h2>
+    <p>두 가지를 골라 보세요.</p>
+    <div id="picks" role="group" aria-label="숨은 물건 두 가지 고르기"><button type="button" data-v="net" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 14h44M12 14c2 14 8 28 20 36 12-8 18-22 20-36M20 14c10 8 20 16 27 21M32 14c8 6 14 10 18.500 12M44 14c-10 8-20 16-27 21M32 14c-8 6-14 10-18.500 12M14.500 27C24 33 33 39 39.500 44M49.500 27C40 33 31 39 24.500 44"/></svg>그물</button><button type="button" data-v="rope" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 22c0-5 9-8 20-8s20 3 20 8-9 8-20 8-20-3-20-8zM12 22v8c0 5 9 8 20 8s20-3 20-8v-8M12 30v8c0 5 9 8 20 8s20-3 20-8v-8M12 38v6c0 5 9 8 20 8 7 0 13 2 22 0M24 22c0-2 3.500-3.500 8-3.500s8 1.500 8 3.500-3.500 3.500-8 3.500-8-1.500-8-3.500z"/></svg>로프</button><button type="button" data-v="helmet" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 41c0-13 8-23 19-23s19 10 19 23M7 41h50c0 4-10 7-25 7S7 45 7 41zM28 18.500V34M36 18.500V34M28 18c0-3 8-3 8 0"/></svg>안전모</button><button type="button" data-v="bottle" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M27 9h10v6H27zM28 15c0 6-7 7-7 15v21c0 3 1.500 4 4 4h14c2.500 0 4-1 4-4V30c0-8-7-9-7-15M21 32h22M21 43h22"/></svg>페트병</button></div>
   </section>
   <section class="scene" id="s2">
     <h2 id="buildT">화면을 꾹<br>눌러 보세요</h2>
-    <p id="buildP">무엇이 만들어질까요?</p>
-  </section>
-  <section class="scene" id="s3">
-    <h2>이 자리는 원래<br>무엇이었을까요?</h2>
+    <p id="buildP">벤치를 다 쌓으면 답이 나옵니다.</p>
   </section>
   <section class="scene" id="s4">
     <h2>울산항에서 쓰던<br>로프와 안전모였습니다</h2>
-    <p>배를 묶고 사람을 지키던 물건이, 이제 당신의 쉴 자리가 되었습니다.</p>
+    <p id="ans">배를 묶고 사람을 지키던 물건이, 이제 당신의 쉴 자리가 되었습니다.</p>
   </section>
   <section class="scene" id="s5">
     <img src="assets/logo.png" alt="울산항만공사">
     <h2>울산항만공사는<br>버리는 대신,<br>자리를 만들었습니다</h2>
     <p>다 쓴 물건에도 다음 자리가 있습니다. 당신의 분리배출이 그 시작입니다.</p>
     <div id="act"><button class="main" id="sortB" type="button">분리배출 함께하기</button><div class="row"><button class="link" id="makeB" type="button">만들어진 과정 보기</button><button class="link" id="again" type="button">조금 더 쉬기</button></div></div>
+  </section>
+  <section class="scene" id="s6">
+    <h2>잠깐,<br>쉬었다 가세요</h2>
+    <button class="pill" id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>파도 소리 켜기</span></button>
+    <p id="cue">들이쉬고</p>
   </section>
 
   <button id="mute" type="button" aria-label="파도 소리" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
@@ -117,7 +128,6 @@ const $=id=>document.getElementById(id), stage=$('stage'), still=matchMedia('(pr
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 
 const hr=(new Date().getUTCHours()+9)%24, night=hr>=19||hr<5;stage.classList.toggle('night',night);
-$('hello').textContent=(hr>=5&&hr<10?'하루가 시작되는 시간입니다.':hr>=10&&hr<17?'바쁜 하루의 한가운데입니다.':hr>=17&&hr<20?'해가 지는 시간입니다.':'하루를 마치는 시간입니다.')+'\n앉은 자리에서 잠깐 숨을 골라 보세요.';
 let W=0,Hh=0,dpr=1;
 
 /* ---- the bench as strokes: every printed row is one or two of them ---- */
@@ -139,37 +149,39 @@ const things=(i,u)=>{const q=U(),y0=base(),cxr=W/2-q*.2,rx=q*.265,ry=q*.062,sp=q
   const o=(j===L+2?-.028:.028)*q;return[hx+o*(1-u*.35),hy+q*.026-(hh+q*.022)*Math.sin(u*Math.PI/2)]}; /* ridge */
 const thingC=i=>i<COIL?(i<5?TEAL:i<9?SKY:SAND):i<COIL+TOP?SAND:i===COIL+TOP?TEAL:i>=N-2?[255,238,178]:i>=N-4?[245,170,48]:YEL;
 const SHAPES={
- bench:{at:()=>benchAt(U()/BW,base()),c:()=>WHITE,w:()=>U()/BW*(Y1-Y0)/(LV-1)*.6,rope:0},
+ bench:{at:()=>benchAt(U()/BW*zoom(),base()+(zoom()-1)*U()*.19),c:()=>WHITE,w:()=>zoom()*U()/BW*(Y1-Y0)/(LV-1)*.6,rope:0},
  things:{at:()=>things,c:thingC,w:i=>i<=COIL+TOP?U()*.0245:U()*(i>=N-4?.016:.0125),rope:1},
  home:{at:()=>benchAt(U()/BW*small(),Hh*.745),c:()=>NAVY,w:()=>U()/BW*small()*(Y1-Y0)/(LV-1)*.5,rope:0}};
+const zoom=()=>1+1.35*V.zm;
 let shp='bench',old='bench',mix=1,p=0,lit=0;
 const to=k=>{if(k===shp)return;old=shp;shp=k;mix=still?1:0};
 /* slow scalars: each eases to what the scene asks for */
-const V={lines:0,sun:0,hy:.68,amp:1,ppl:0,ink:0}, GOAL=[
- {lines:1,sun:.2,hy:.68,amp:1,ppl:0,ink:0},{lines:9,sun:1,hy:.54,amp:1.7,ppl:0,ink:0},{lines:1,sun:-1.3,hy:.728,amp:0,ppl:0,ink:0},
- {lines:1,sun:-1.3,hy:.728,amp:0,ppl:0,ink:0},{lines:0,sun:-1.3,hy:.728,amp:.3,ppl:0,ink:0},{lines:1,sun:0,hy:.535,amp:.5,ppl:1,ink:1}];
+const V={lines:0,sun:0,hy:.728,amp:0,ppl:0,ink:0,zm:0,art:0}, GOAL=[
+ {lines:1,sun:1.62,hy:.728,amp:0,ppl:0,ink:0,zm:0,art:1},{lines:0,sun:-1.3,hy:.728,amp:0,ppl:0,ink:0,zm:1,art:1},{lines:1,sun:-1.3,hy:.728,amp:0,ppl:0,ink:0,zm:0,art:1},
+ {lines:0,sun:-1.3,hy:.728,amp:0,ppl:0,ink:0,zm:1,art:0},{lines:0,sun:-1.3,hy:.728,amp:.3,ppl:0,ink:0,zm:0,art:1},{lines:1,sun:0,hy:.535,amp:.5,ppl:1,ink:1,zm:0,art:1},{lines:9,sun:1,hy:.54,amp:1.7,ppl:0,ink:0,zm:0,art:0}];
 const rgb=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`, blend=(a,b,m)=>a.map((v,i)=>v+(b[i]-v)*m);
 const wave=(x,j,t)=>(Math.sin(x*.011+t*.0007+j*.9)+Math.sin(x*.023-t*.0005+j*1.7)*.45);
 function draw(t,b){
   cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,Hh);cx.lineCap='round';cx.lineJoin='round';
   const T=still?0:t, sc=s, ink=blend(WHITE,NAVY,V.ink), hy=Hh*V.hy, R=W*.17;
   /* sun: up with the breath in, down with the breath out */
-  const up=sc===1?(-.25+b*1.5):V.sun*1.15, sy=hy-R*up;
-  if(up>-1){cx.save();cx.beginPath();cx.rect(0,0,W,hy);cx.clip();cx.fillStyle=night&&sc<2?'#f3e6c4':rgb(SUN,1);cx.beginPath();cx.arc(W*(sc===5?.74:.5),sy,R*(sc===5?.62:1),0,7);cx.fill();cx.restore()}
+  const up=sc===6?(-.25+b*1.5):V.sun*1.15, sy=hy-R*up;
+  if(up>-1){cx.save();cx.beginPath();cx.rect(0,0,W,hy);cx.clip();cx.fillStyle=night&&(sc<2||sc===6)?'#f3e6c4':rgb(SUN,1);cx.beginPath();cx.arc(W*(sc===5?.74:.5),sy,R*(sc===5?.62:1),0,7);cx.fill();cx.restore()}
   /* the horizon, and the water under it */
   for(let j=0;j<10;j++){const a=clamp(V.lines-j)*(j?.75-j*.065:1);if(a<=.01)continue;
-    const y=hy+(j?Math.pow(j,1.4)*Hh*.0165:0),am=V.amp*(j?1.8+j*.55:2.4)*(sc===1?.6+b*.8:1);
+    const y=hy+(j?Math.pow(j,1.4)*Hh*.0165:0),am=V.amp*(j?1.8+j*.55:2.4)*(sc===6?.6+b*.8:1);
     cx.strokeStyle=rgb(ink,a);cx.lineWidth=j?2.2:3.2;cx.beginPath();
     for(let x=-10;x<=W+10;x+=8)x<0?cx.moveTo(x,y+wave(x,j,T)*am):cx.lineTo(x,y+wave(x,j,T)*am);
     cx.stroke()}
   if(V.ppl>.01)people(V.ppl);
-  if(sc<2)return;
+  if(V.art<.01)return;
+  if(sc===0&&V.zm<.02){cx.save();cx.globalCompositeOperation='destination-out';cx.globalAlpha=V.art;const k=U()/BW;cx.translate(W/2-BW/2*k,base()-Y1*k);cx.scale(k,k);cx.fill(shape);cx.restore()} /* the sun stays behind the bench */
   const f=1+p*(LV-1);
   if(shp==='home'){cx.fillStyle='#fff';cx.globalAlpha=ease(mix);const k=U()/BW*small();cx.save();cx.translate(W/2-BW/2*k,Hh*.745-Y1*k);cx.scale(k,k);cx.fill(shape);cx.restore();cx.globalAlpha=1}
   /* one picture fades out while the next fades in */
   for(const[S,a]of mix<1?[[SHAPES[old],1-ease(mix)],[SHAPES[shp],ease(mix)]]:[[SHAPES[shp],1]]){const at=S.at();
     for(let i=0;i<N;i++){const vis=clamp(f-segs[i][4]);if(vis<=0)break; /* a whole row at a time, settling into place */
-      const land=(1-vis)*-7,w=S.w(i),rope=S.rope&&i<=COIL+TOP;cx.globalAlpha=vis*a;cx.beginPath();
+      const land=(1-vis)*-7,w=S.w(i),rope=S.rope&&i<=COIL+TOP;cx.globalAlpha=vis*a*V.art;cx.beginPath();
       for(let q=0;q<=M;q++){const[x,y]=at(i,q/M);q?cx.lineTo(x,y+land):cx.moveTo(x,y+land)}
       if(rope){cx.strokeStyle='rgba(16,32,80,.55)';cx.lineWidth=w*1.28;cx.stroke()}
       cx.strokeStyle=rgb(S.c(i),1);cx.lineWidth=w;cx.stroke();
@@ -202,23 +214,31 @@ function chime(){if(!snd)return;const t=ac.currentTime;[[392,0],[587.3,.16]].for
 $('play').onclick=$('mute').onclick=()=>audio(!snd);
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():snd&&ac.resume()});
 
-/* ---- scenes ---- */
-const HINT=['밀어서 계속','밀어서 계속','건너뛰기','답 보기','밀어서 계속',''];
+/* ---- scenes: 0 riddle, 1 clue, 3 guess, 2 build, 4 answer, 5 name, 6 rest ---- */
+const FLOW=[0,1,3,2,4,5];
+const HINT=['밀어서 계속','밀어서 계속','건너뛰기','건너뛰기','밀어서 계속','','처음으로'];
 let s=0,since=0,hold=false,auto=false,done=false,lastRow=0,breath0=0;
 function hint(on,txt){$('next').classList.toggle('on',on);if(txt)$('next').lastElementChild.textContent=txt}
 function go(k){
-  k=clamp(k,0,5);if(k===s&&since)return;s=k;since=performance.now();stage.dataset.s=k;hold=auto=false;
-  for(let i=0;i<6;i++)$('s'+i).classList.toggle('on',i===k);
+  if(k===s&&since)return;s=k;since=performance.now();stage.dataset.s=k;hold=auto=false;
+  for(let i=0;i<7;i++)$('s'+i).classList.toggle('on',i===k);
   hint(false);
-  stage.classList.remove('quiet');to(k===4?'things':k===5?'home':'bench');lit=0;if(k>2)p=1;if(k<2)p=0;
-  if(k<3){old=shp='bench';mix=1}
-  if(k===1)breath0=since;
+  stage.classList.remove('quiet');to(k===4?'things':k===5?'home':'bench');lit=0;if(k!==2&&k!==3)p=1;
+  if(k===2){old=shp='bench';mix=1;V.zm=0;V.art=0}
+  if(k===6)breath0=since;
+  if(k===0)setPick([]);
+  if(k!==3)clearTimeout(wait);
   
-  if(k===2){p=0;lastRow=0;done=false;$('buildT').innerHTML='화면을 꾹<br>눌러 보세요';$('buildP').textContent='무엇이 만들어질까요?'}
+  if(k===2){p=0;lastRow=0;done=false;$('buildT').innerHTML='화면을 꾹<br>눌러 보세요';$('buildP').textContent='벤치를 다 쌓으면 답이 나옵니다.'}
 }
-function finish(){done=true;chime();hold=auto=false;$('buildT').innerHTML='지금 앉은<br>그 벤치입니다';$('buildP').textContent='손끝으로 만져 보세요. 방금 쌓은 결이 느껴집니다.';hint(true,'밀어서 계속')}
-const next=()=>go(s+1),prev=()=>go(s-1);
-$('next').onclick=next;$('again').onclick=()=>go(0);
+function finish(){done=true;chime();hold=auto=false;$('buildT').innerHTML='지금 앉은<br>그 벤치입니다';$('buildP').textContent='조금 전 손끝에 닿은 결이 바로 이 층입니다.';hint(true,'답 보기')}
+const at=()=>FLOW.indexOf(s), next=()=>s===6?go(0):s!==5&&go(FLOW[at()+1]), prev=()=>s===6?go(5):s!==0&&go(FLOW[at()-1]);
+/* guess two; the page moves on by itself */
+let pick=[],wait=0;
+function setPick(v){pick=v;for(const b of $('picks').children)b.setAttribute('aria-pressed',v.includes(b.dataset.v));
+  $('ans').textContent=(v.length===2&&v.includes('rope')&&v.includes('helmet')?'맞히셨습니다.\n':'')+'배를 묶고 사람을 지키던 물건이, 이제 당신의 쉴 자리가 되었습니다.'}
+$('picks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;clearTimeout(wait);setPick(pick.includes(v)?pick.filter(x=>x!==v):[...pick,v].slice(-2));if(pick.length===2)wait=setTimeout(()=>s===3&&go(2),1100)};
+$('next').onclick=next;$('again').onclick=()=>go(6);
 
 /* one gesture, one scene; pressing builds */
 let d=null;
@@ -231,7 +251,7 @@ const end=e=>{if(!d)return;const dy=e.clientY-d.y,q=e.timeStamp-d.t,m=d.moved;d=
   if(Math.abs(dy)>44&&(m||s!==2||done))return dy<0?next():prev();
   if(m)return;
   if(s===2&&!done&&q<260){auto=!auto;return}
-  if(s===3)next()};
+  };
 stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 let wl=0,wa=0;addEventListener('wheel',e=>{if(document.querySelector('dialog[open]'))return;const t=performance.now();if(t-wl>220)wa=0;wl=t;if(wa===null)return;wa+=e.deltaY;if(Math.abs(wa)>40){const f=wa>0;wa=null;f?next():prev()}},{passive:true});
@@ -250,11 +270,11 @@ function frame(t){
   const dt=Math.min(120,t-pt||16);pt=t;
   const c=(t-breath0)%(IN+OUT),inn=c<IN,b=inn?.5-.5*Math.cos(Math.PI*c/IN):.5+.5*Math.cos(Math.PI*(c-IN)/OUT);
   const g=GOAL[s],l=still?1:1-Math.exp(-dt/520);for(const k in V)V[k]+=(g[k]-V[k])*l;
-  stage.classList.toggle('quiet',(s===1&&t-since>3400)||(s===2&&!done&&(hold||auto)));
+  stage.classList.toggle('quiet',(s===6&&t-since>3400)||(s===2&&!done&&(hold||auto)));
   if(surf&&snd){const n=ac.currentTime;surf.f.frequency.setTargetAtTime(420+b*1500,n,.15);surf.g.gain.setTargetAtTime(.16+b*.42,n,.15)}
-  const w=inn?'들이쉬고':'내쉬고';if(s===1&&w!==said){said=w;$('cue').textContent=w}if(s===1&&!still)$('cue').style.opacity=clamp((t-since-700)/900)*clamp(Math.min(inn?c:c-IN,inn?IN-c:IN+OUT-c)/600)
+  const w=inn?'들이쉬고':'내쉬고';if(s===6&&w!==said){said=w;$('cue').textContent=w}if(s===6&&!still)$('cue').style.opacity=clamp((t-since-700)/900)*clamp(Math.min(inn?c:c-IN,inn?IN-c:IN+OUT-c)/600)
   const age=t-since;
-  if(!done||s!==2){const wait=[2600,IN+OUT,6000,1800,3600,1e9][s];if(age>wait&&!$('next').classList.contains('on')&&!(s===2&&(hold||auto)))hint(true,HINT[s])}
+  if(!done||s!==2){const wait=[2400,3000,6000,7000,3600,1e9,IN+OUT][s];if(age>wait&&!$('next').classList.contains('on')&&!(s===2&&(hold||auto)))hint(true,HINT[s])}
   if(s===2&&!done&&(hold||auto)){if($('next').classList.contains('on'))hint(false);p=still?1:Math.min(1,p+dt/6600);const r=Math.floor(p*LV);if(r!==lastRow){lastRow=r;tick()}if(p>=1)finish()}
   if(s===2&&done)lit=still?1:Math.min(1,lit+dt/1500);
   if(mix<1)mix=Math.min(1,mix+dt/900);
