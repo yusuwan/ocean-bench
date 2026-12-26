@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>한 줄로 그린 벤치</title>
-<meta name="claude:search" content="A one-minute mobile rest page for a public bench, drawn with one white line on deep blue. The horizon line breathes with a rising sun, winds into a bench while the visitor presses and holds, loosens into a rope coil and a hard hat, and returns as a bench with two people. A line-art prototype of a QR landing page.">
+<meta name="claude:search" content="A one-minute mobile guessing page for a public bench, drawn in white lines on deep blue. The visitor learns that two objects are hidden in the bench, picks two of four, presses and holds to build it layer by layer, then sees the answer as a rope coil and a hard hat. Ends with two people on the bench and an optional breathing scene; a line-art prototype of a QR landing page.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d3b86">
 <style>
@@ -236,7 +236,7 @@ const at=()=>FLOW.indexOf(s), next=()=>s===6?go(0):s!==5&&go(FLOW[at()+1]), prev
 /* guess two; the page moves on by itself */
 let pick=[],wait=0;
 function setPick(v){pick=v;for(const b of $('picks').children)b.setAttribute('aria-pressed',v.includes(b.dataset.v));
-  $('ans').textContent=(v.length===2&&v.includes('rope')&&v.includes('helmet')?'맞히셨습니다.\n':'')+'배를 묶고 사람을 지키던 물건이, 이제 당신의 쉴 자리가 되었습니다.'}
+  $('ans').textContent=(v.length===2&&v.includes('rope')&&v.includes('helmet')?'맞히셨습니다.\n':'')+'배를 묶고 사람을 지키던 물건이,\n이제 당신의 쉴 자리가 되었습니다.'}
 $('picks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;clearTimeout(wait);setPick(pick.includes(v)?pick.filter(x=>x!==v):[...pick,v].slice(-2));if(pick.length===2)wait=setTimeout(()=>s===3&&go(2),1100)};
 $('next').onclick=next;$('again').onclick=()=>go(6);
 
