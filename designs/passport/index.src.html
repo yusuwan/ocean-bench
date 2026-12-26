@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>벤치 여권</title>
+<meta name="claude:search" content="A Korean mobile page shaped like a passport for a public bench made from used port ropes and safety helmets. The visitor opens a blue cover, swipes sideways through pages, and collects an ink stamp for each step the bench went through. Also a digital product passport, upcycling story, QR landing page.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="울산항에서 쓰고 난 로프와 안전모가 벤치가 되기까지, 지나온 길을 도장으로 기록한 벤치 여권입니다.">
+<style>
+@font-face{font-family:"Pretendard Variable";src:url(font.woff2) format("woff2");font-weight:45 920;font-display:swap}
+:root{color-scheme:light;--blue:#00288c;--deep:#001c66;--ink:#14203a;--soft:#56617a;--line:#cdd6e6;--paper:#fff;--teal:#0b746f;--red:#cf3f2b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#e9edf3;color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow:hidden}
+h1,h2,p,dl,dd,ol{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid #5b8cff;outline-offset:3px}
+.wrap{height:100dvh;display:grid;place-items:center}
+.stage{position:relative;width:100%;height:100dvh;background:var(--paper);overflow:hidden;container-type:size}
+.side{display:none}
+
+/* 넘기는 책 */
+.book{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.book::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden}
+
+/* 표지 */
+.cover{background:linear-gradient(160deg,#0a37a8,var(--blue) 45%,var(--deep));color:#fff;display:grid;grid-template-rows:auto 1fr auto;padding:calc(env(safe-area-inset-top,0px) + 9cqh) 8cqw calc(env(safe-area-inset-bottom,0px) + 6cqh);text-align:center}
+.cover::before{content:"";position:absolute;inset:3.2cqw;border:1px solid #ffffff4d;border-radius:14px;pointer-events:none}
+.cover .org{font-size:17px;font-weight:600}
+.cover .mid{align-self:center;display:grid;gap:5cqh;justify-items:center}
+.cover svg{width:66cqw;overflow:visible}
+.cover h1{font-size:clamp(38px,13cqw,60px);font-weight:700;line-height:1.05;letter-spacing:-.02em}
+.cover .mid p{font-size:17px;color:#dfe7ff;margin-top:14px}
+.ly{stroke:#fff;stroke-width:1.5}
+.js .ly{animation:lay .5s both;animation-delay:calc(var(--i)*70ms + .2s)}
+@keyframes lay{from{opacity:0;transform:translateX(-6px)}}
+.open{justify-self:center;min-height:54px;padding:0 34px;border-radius:27px;background:#fff;color:var(--blue);font-weight:700;font-size:17px;position:relative}
+
+/* 속지 */
+.leaf{background:var(--paper);display:grid;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
+.wave{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.leaf>*:not(.wave){position:relative}
+h2{font-size:clamp(25px,7.4cqw,34px);line-height:1.24;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+
+/* 정보면 */
+.info{grid-template-rows:auto auto auto 1fr auto;padding-top:calc(env(safe-area-inset-top,0px) + 5cqh);padding-inline:6cqw;gap:2.6cqh}
+.id{display:grid;grid-template-columns:38cqw minmax(0,1fr);gap:5cqw;align-items:end}
+.id img{width:100%;aspect-ratio:35/43;object-fit:cover;object-position:50% 62%;border-radius:4px;display:block}
+dt{font-size:13px;color:var(--soft);line-height:1.4}
+dd{font-weight:600;font-size:17px;line-height:1.4}
+.id dl{display:grid;gap:1.8cqh}
+.more{display:grid;align-content:start;border-top:1px solid var(--line)}
+.more div{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:8px;padding:1.25cqh 0;border-bottom:1px solid var(--line);align-items:baseline}
+.more dd{font-size:16px}
+.next{align-self:center;justify-self:start;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--blue);font-weight:600}
+.next svg{width:20px;height:20px}
+.mrz{font:500 13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--soft);white-space:nowrap;overflow:hidden}
+
+/* 도장면 */
+.step{grid-template-rows:44cqh auto minmax(0,1fr)}
+.shot{display:block;width:100%;height:100%;overflow:hidden;text-align:left;background:#ccd3dc}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.play{position:absolute;left:6cqw;bottom:16px;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 16px 0 13px;border-radius:22px;background:#fff;color:var(--blue);font-weight:600;font-size:15px}
+.play svg{width:14px;height:14px}
+.txt{padding:3.2cqh 6cqw 0;display:grid;gap:1.3cqh}
+.txt p{font-size:clamp(16px,4.3cqw,18px);color:#33405a;max-width:32em}
+.spot{display:flex;justify-content:flex-end;align-items:center;padding:4px 6cqw 4px;min-height:0}
+.stamp{height:min(100%,46cqw);aspect-ratio:1;color:var(--c);transform:rotate(var(--r));display:block}
+.stamp svg{width:100%;height:100%;display:block;overflow:visible}
+.js .pg:not(.on) .stamp{opacity:0}
+.js .on .stamp{animation:hit .42s cubic-bezier(.2,.9,.3,1) .35s both}
+@keyframes hit{0%{opacity:0;transform:rotate(calc(var(--r) - 7deg)) scale(1.7)}60%{opacity:1;transform:rotate(var(--r)) scale(.95)}100%{opacity:1;transform:rotate(var(--r)) scale(1)}}
+
+/* 마지막 */
+.end{grid-template-rows:40cqh auto minmax(0,1fr)}
+.end .shot img{object-position:50% 62%}
+.end .spot{position:absolute!important;right:5cqw;top:calc(40cqh - 32cqw);padding:0}
+.end .stamp{height:30cqw;background:#fff;border-radius:50%}
+.go{margin-top:1cqh;min-height:54px;border-radius:27px;background:var(--blue);color:#fff;font-weight:700;font-size:17px;padding:0 28px;justify-self:start}
+.end .logo{align-self:end;padding:0 6cqw 6px}
+.end .logo img{width:150px;display:block}
+
+/* 아래 도장 줄 */
+.nav{position:absolute;left:0;right:0;bottom:0;padding:8px 5cqw calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;justify-content:space-between;background:var(--paper);border-top:1px solid var(--line);transition:transform .35s}
+.nav.off{transform:translateY(101%);visibility:hidden}
+.nav button{flex:1;min-height:56px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;line-height:1.3;color:var(--soft)}
+.nav i{width:26px;height:26px;border-radius:50%;border:1.5px dashed #9aa6bb;display:grid;place-items:center;color:transparent}
+.nav i svg{width:18px;height:18px}
+.nav .got i{border:1.5px solid var(--c);background:var(--c);color:#fff}
+.nav [aria-current]{color:var(--ink);font-weight:700}
+
+/* 창 */
+dialog{border:0;padding:0;color:var(--ink)}
+dialog::backdrop{background:#000a}
+#film{width:min(100vw,56.25dvh);height:100dvh;max-width:none;max-height:none;background:#000;margin:auto}
+#film video{width:100%;height:100%;object-fit:cover;display:block}
+.x{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 16px);min-height:44px;padding:0 18px;border-radius:22px;background:#fff;color:var(--ink);font-weight:600;font-size:15px}
+#sort{width:min(100vw,480px);max-width:none;margin:auto auto 0;border-radius:20px 20px 0 0;padding:28px 24px calc(env(safe-area-inset-bottom,0px) + 24px);max-height:92dvh;overflow:auto}
+#sort h2{font-size:25px;outline:0}
+#sort>p{color:#33405a;margin-top:8px}
+#sort ol{list-style:none;padding:0;margin:18px 0}
+#sort li{padding:13px 0;border-top:1px solid var(--line)}
+#sort li b{display:block;font-size:17px}
+#sort small{font-size:14px;color:var(--soft);display:block;margin-bottom:18px}
+#sort .go{width:100%}
+
+/* 큰 화면 */
+@media(min-width:760px){
+ .wrap{grid-template-columns:1fr auto 1fr;gap:48px;padding:0 32px}
+ .stage{height:min(94dvh,860px);width:auto;aspect-ratio:9/16;border-radius:16px;box-shadow:0 18px 50px #14203a2e}
+ .side{display:block;justify-self:end;max-width:220px}
+ .side+.stage+.side{justify-self:start}
+ .side img{display:block;width:170px}
+ .side .qr{width:132px;background:#fff;padding:8px;border-radius:8px}
+ .side p{margin-top:14px;font-size:15px;color:var(--soft)}
+ #sort{margin:auto;border-radius:20px}
+}
+@media(prefers-reduced-motion:reduce){.js .ly,.js .on .stamp{animation:none}.nav{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <aside class="side"><img src="../../assets/upa-logo.png" alt="울산항만공사"><p>좌우 화살표 키로도 넘길 수 있어요.</p></aside>
+ <main class="stage">
+  <div class="book" id="book" tabindex="0" aria-label="벤치 여권, 옆으로 넘겨 보세요">
+   <section class="pg cover" aria-label="표지">
+    <p class="org">울산항만공사</p>
+    <div class="mid">
+     <svg id="mark" viewBox="0 28 200 64" aria-hidden="true"></svg>
+     <div><h1>벤치 여권</h1><p>이 벤치가 지나온 길을 기록했습니다</p></div>
+    </div>
+    <button class="open" id="open">여권 펼치기</button>
+   </section>
+
+   <section class="pg leaf info" aria-label="벤치 정보">
+    <h2>이 벤치는<br>어디에서 왔을까요?</h2>
+    <div class="id">
+     <img src="../../assets/p0.webp" alt="울산항을 배경으로 놓인 흰색 벤치">
+     <dl><div><dt>이름</dt><dd>바다에서 온 벤치</dd></div><div><dt>재료가 온 곳</dt><dd>울산항</dd></div><div><dt>발급</dt><dd>울산항만공사</dd></div></dl>
+    </div>
+    <dl class="more">
+     <div><dt>재료</dt><dd>항만에서 쓰고 난 로프와 안전모</dd></div>
+     <div><dt>만든 방법</dt><dd>3D 프린터로 한 층씩 쌓기</dd></div>
+     <div><dt>하는 일</dt><dd>잠시 쉬어 갈 자리 내어 주기</dd></div>
+    </dl>
+    <button class="next" id="next">옆으로 넘겨 도장을 모아 보세요<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <p class="mrz" aria-hidden="true">BENCH&lt;&lt;FROM&lt;THE&lt;SEA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>ULSAN&lt;PORT&lt;&lt;ROPE&lt;HELMET&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</p>
+   </section>
+   <!--STEPS-->
+   <section class="pg leaf end" data-s="4" aria-label="쉬기">
+    <div class="shot"><img src="../../assets/final-hq.webp" alt="바닷가 광장의 흰 벤치에 나란히 앉은 두 사람"></div>
+    <div class="spot"><div class="stamp" data-k="4"></div></div>
+    <div class="txt"><h2>울산항만공사가<br>다시 쓰는 방법</h2><p>버려질 자원에 새 쓰임을 찾고 있습니다. 당신의 분리배출도 그 시작이 될 수 있어요.</p><button class="go" id="join">분리배출 함께하기</button></div>
+    <div class="logo"><img src="../../assets/upa-logo.png" alt="울산항만공사"></div>
+   </section>
+  </div>
+  <nav class="nav off" id="nav" aria-label="모은 도장"></nav>
+ </main>
+ <aside class="side"><img class="qr" src="../../assets/qr.png" alt="휴대폰으로 여는 QR 코드"><p>휴대폰으로 보면 더 편해요.</p></aside>
+</div>
+
+<dialog id="film" aria-label="장면 영상"><video id="vid" muted playsinline preload="none"></video><button class="x" data-close>닫기</button></dialog>
+<dialog id="sort" aria-labelledby="st">
+ <h2 id="st" tabindex="-1" autofocus>분리배출, 이렇게 함께해요</h2>
+ <p>플라스틱이 다시 쓰이려면 깨끗하게, 종류별로 모여야 합니다.</p>
+ <ol><li><b>비우기</b>용기 안의 내용물을 깨끗이 비웁니다.</li><li><b>헹구기</b>음식물이나 이물질이 묻었다면 물로 한 번 헹굽니다.</li><li><b>분리하기</b>라벨, 뚜껑처럼 재질이 다른 부분은 떼어 따로 버립니다.</li><li><b>섞지 않기</b>종류별로 나누어 정해진 수거함에 넣습니다.</li></ol>
+ <small>자세한 품목별 배출 방법은 거주하시는 지자체 안내를 따라 주세요.</small>
+ <button class="go" data-close>닫기</button>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+document.documentElement.classList.add('js');
+const A='../../assets/';
+const BENCH='__BENCH__';
+
+// 단계: 이름, 도장 글자, 잉크색, 기울기, 사진, 영상, 제목, 본문
+const S=[
+ {n:'모으기',w:'모았음',c:'#00288c',r:-9,img:'p2',film:'leg1',alt:'울산항 부두에 모아 둔 로프와 안전모',t:'배를 묶던 로프,<br>현장을 지키던 안전모',p:'울산항만공사는 항만에서 쓰고 난 로프와 안전모를 버리지 않고 모았습니다.'},
+ {n:'씻기',w:'씻었음',c:'#0b746f',r:7,img:'p3',film:'leg2',alt:'물로 씻고 있는 로프와 안전모 조각',t:'자르고, 씻고,<br>말리고',p:'다시 쓰일 수 있도록 깨끗하게 준비합니다.'},
+ {n:'녹이기',w:'녹였음',c:'#00288c',r:-6,img:'p4',film:'leg3',alt:'쟁반 위에 놓인 작은 알갱이 두 더미',t:'3D 프린트용<br>작은 알갱이로',p:'깨끗해진 로프와 안전모를 녹여, 3D 프린터에 넣을 수 있는 재료로 바꿉니다.'},
+ {n:'쌓기',w:'쌓았음',c:'#0b746f',r:8,img:'p6',film:'leg5',alt:'3D 프린터 안에서 완성된 흰 벤치',t:'한 층씩 쌓아<br>벤치가 됩니다',p:'손끝으로 표면을 느껴 보세요. 가는 결 하나하나가 쌓아 올린 층입니다.'},
+ {n:'쉬기',w:'도착',c:'#cf3f2b',r:-10}
+];
+const st='fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
+const ICON=[ // 40x40
+ `<g ${st}><ellipse cx="20" cy="12" rx="13" ry="5"/><path d="M7 12v6c0 2.8 5.8 5 13 5s13-2.2 13-5v-6M7 19v6c0 2.8 5.8 5 13 5s13-2.2 13-5v-6M33 27c3 2 4 5 2 8"/></g>`,
+ `<g ${st}><path d="M20 5c6 8 10 13 10 19a10 10 0 0 1-20 0c0-6 4-11 10-19zM15 25a5 5 0 0 0 5 5"/></g>`,
+ `<g fill="currentColor"><circle cx="20" cy="11" r="4.6"/><circle cx="14" cy="20" r="4.6"/><circle cx="26" cy="20" r="4.6"/><circle cx="8" cy="29" r="4.6"/><circle cx="20" cy="29" r="4.6"/><circle cx="32" cy="29" r="4.6"/></g>`,
+ `<g ${st}><path d="M5 11h5M30 11h5M6 17h9M25 17h9M8 23h24M9 29h22"/></g>`,
+ `<path fill="currentColor" transform="translate(1 8) scale(.19)" d="${BENCH}" />`
+];
+const poly=(n,r,q=0)=>'M'+Array.from({length:n},(_,i)=>{const a=(i+q)/n*2*Math.PI;return (100+r*Math.cos(a)).toFixed(1)+' '+(100+r*Math.sin(a)).toFixed(1)}).join('L')+'Z';
+const scallop=()=>'M'+Array.from({length:121},(_,i)=>{const a=i/120*2*Math.PI,r=94+3*Math.cos(a*24);return (100+r*Math.cos(a)).toFixed(1)+' '+(100+r*Math.sin(a)).toFixed(1)}).join('L')+'Z';
+const RIM=[poly(90,96),poly(8,99,.5),scallop(),poly(12,98,.5),poly(90,96)];
+const stamp=k=>{const s=S[k];return `<svg viewBox="0 0 200 200" role="img" aria-label="도장: ${s.n}">
+<defs><path id="u${k}" d="M27 100a73 73 0 0 1 146 0"/><path id="d${k}" d="M20 100a80 80 0 0 0 160 0"/></defs>
+<g fill="none" stroke="currentColor"><path d="${RIM[k]}" stroke-width="4"/><circle cx="100" cy="100" r="62" stroke-width="1.6"/></g>
+<g fill="currentColor" font-weight="700" text-anchor="middle"><text font-size="14.5" letter-spacing="1"><textPath href="#u${k}" startOffset="50%">울산항만공사 자원순환</textPath></text>
+<text font-size="12.5" letter-spacing="2"><textPath href="#d${k}" startOffset="50%">ULSAN PORT</textPath></text>
+<text x="100" y="133" font-size="29" font-weight="800">${s.w}</text></g>
+<g transform="translate(77 52) scale(1.15)">${ICON[k]}</g></svg>`};
+
+// 물결 바탕 무늬
+const wave=()=>{let d='';for(let j=0;j<34;j++){const y=j*26;d+=`M-10 ${y}`;for(let x=0;x<8;x++)d+=`q15 ${j%2?14:-14} 30 0t30 0`}return `<svg class="wave" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="${d}" fill="none" stroke="#00288c" stroke-opacity=".07"/></svg>`};
+
+// 표지 벤치: 층으로 그린 실루엣
+{let l='';for(let i=0,y=89;y>30;y-=3.6,i++)l+=`<line class="ly" style="--i:${i}" x1="0" x2="200" y1="${y}" y2="${y}"/>`;
+$('#mark').innerHTML=`<clipPath id="bc"><path d="${BENCH}"/></clipPath><g clip-path="url(#bc)">${l}</g><path d="${BENCH}" fill="none" stroke="#fff" stroke-width="1.4"/>`}
+
+$('.end').insertAdjacentHTML('beforebegin',S.slice(0,4).map((s,k)=>`<section class="pg leaf step" data-s="${k}" aria-label="${s.n}">
+<button class="shot" data-film="${k}" aria-label="영상 보기: ${s.n}"><img src="${A+s.img}.webp" alt="${s.alt}"><span class="play"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1l11 6-11 6z" fill="currentColor"/></svg>영상 보기</span></button>
+<div class="txt"><h2>${s.t}</h2><p>${s.p}</p></div><div class="spot"><div class="stamp" data-k="${k}"></div></div></section>`).join(''));
+$$('.leaf').forEach(e=>e.insertAdjacentHTML('afterbegin',wave()));
+$$('.stamp').forEach(e=>{const k=+e.dataset.k;e.style.cssText=`--c:${S[k].c};--r:${S[k].r}deg`;e.innerHTML=stamp(k)});
+$('#nav').innerHTML=S.map((s,k)=>`<button data-go="${k+2}" style="--c:${s.c}"><i><svg viewBox="0 0 40 40" aria-hidden="true">${ICON[k]}</svg></i>${s.n}</button>`).join('');
+
+const book=$('#book'),pages=$$('.pg'),tabs=$$('#nav button');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let cur=0;
+const go=i=>{i=Math.max(0,Math.min(pages.length-1,i));book.scrollTo({left:i*book.clientWidth,behavior:calm?'auto':'smooth'})};
+const see=i=>{cur=i;pages[i].classList.add('on');$('#nav').classList.toggle('off',i===0);
+ tabs.forEach((b,k)=>{if(i===k+2){b.setAttribute('aria-current','step');setTimeout(()=>b.classList.add('got'),calm?0:600);}else b.removeAttribute('aria-current')});
+};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)see(pages.indexOf(e.target))}),{root:book,threshold:.6});
+pages.forEach(p=>io.observe(p));
+addEventListener('resize',()=>book.scrollTo({left:cur*book.clientWidth,behavior:'instant'}));
+
+$('#open').onclick=()=>go(1);
+$('#next').onclick=()=>go(2);
+tabs.forEach(b=>b.onclick=()=>go(+b.dataset.go));
+addEventListener('keydown',e=>{if($('dialog[open]'))return;if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+let lock=0;
+book.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;e.preventDefault();const n=Date.now();if(n<lock||Math.abs(e.deltaY)<8)return;lock=n+700;go(cur+(e.deltaY>0?1:-1))},{passive:false});
+
+const film=$('#film'),vid=$('#vid');
+$$('[data-film]').forEach(b=>b.onclick=()=>{const s=S[b.dataset.film];vid.poster=b.querySelector('img').src;vid.src=A+s.film+'.mp4';film.showModal();vid.play().catch(()=>{vid.controls=true})});
+vid.onended=()=>film.close();
+film.addEventListener('close',()=>{vid.pause();vid.removeAttribute('src');vid.load()});
+$('#join').onclick=()=>$('#sort').showModal();
+$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+}
+</script>
+</body>
+</html>
