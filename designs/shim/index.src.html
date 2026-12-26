@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>바다에서 온 벤치 쉼</title>
-<meta name="claude:search" content="A one-minute mobile rest page for a public bench. The visitor sees a moving sea that matches the time of day, breathes with the waves, presses and holds to build a white bench layer by layer, then swipes to learn what the bench was made from. Full-screen scenes with calm white Korean text; a prototype of a QR landing page.">
+<meta name="claude:search" content="A one-minute mobile rest page for a public bench. The visitor sees real sea footage that matches the time of day, breathes with the waves, presses and holds to build a white bench layer by layer, then swipes to learn what the bench was made from. Full-screen scenes with calm white Korean text; a prototype of a QR landing page.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c2236">
 <style>
@@ -16,9 +16,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
 #stage{position:relative;height:100%;margin:auto;overflow:hidden;background:linear-gradient(#24506f,#0c2236);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 @media(min-width:560px){#stage{width:min(100%,56.25vh)}}
-#sea,#art,#plaza,#dim{position:absolute;inset:0;width:100%;height:100%}
+#sea,#veil,#art,#plaza,#dim{position:absolute;inset:0;width:100%;height:100%}
+#sea{inset:-3.5% 0;height:107%;will-change:transform}
+#sea video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s}#sea video.on{opacity:1}
+#veil{background:linear-gradient(rgba(8,28,48,var(--v,.4)) 0,rgba(8,28,48,var(--v,.4)) 26%,rgba(8,28,48,0) 56%,rgba(8,28,48,0) 74%,rgba(8,28,48,.5));transition:opacity 1s}
 #dim{background:#080d18;opacity:0;transition:opacity 1.4s var(--ease)}
-[data-s="2"] #dim,[data-s="3"] #dim{opacity:.7}
+[data-s="2"] #dim,[data-s="3"] #dim{opacity:.55}
 #art{opacity:0;transition:opacity .9s var(--ease)}
 [data-s="2"] #art,[data-s="3"] #art,[data-s="4"] #art,[data-s="5"] #art{opacity:1}
 #plaza{opacity:0;transition:opacity 1.5s var(--ease);overflow:hidden}
@@ -31,8 +34,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 h1,h2{margin:0;font-weight:650;font-size:clamp(30px,8.6vw,38px);line-height:1.28;letter-spacing:-.025em;text-wrap:balance}
 @media(min-width:560px){h1,h2{font-size:clamp(28px,4.6vh,40px)}}
 .scene p{margin:14px 0 0;max-width:21em;text-wrap:balance}
-.pill{display:inline-flex;align-items:center;gap:9px;min-height:48px;margin-top:26px;padding:0 20px;border-radius:24px;background:#ffffff26;border:1px solid #ffffff59;font-weight:550}
+.pill{display:inline-flex;align-items:center;gap:9px;min-height:48px;margin-top:26px;padding:0 20px;border-radius:24px;background:#0c223666;border:1px solid #ffffff59;font-weight:550}
 .pill svg,#mute svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#hello{white-space:pre-line}
 #cue{font-size:19px;font-weight:500;transition:opacity .7s}
 #s4{padding-top:calc(env(safe-area-inset-top,0px) + 11vh)}
 #s5{color:#0e1e3a;padding-top:calc(env(safe-area-inset-top,0px) + 24px)}
@@ -70,7 +74,8 @@ dialog .main{width:100%;margin-top:18px}
 </head>
 <body>
 <main id="stage" data-s="0">
-  <canvas id="sea" aria-hidden="true"></canvas>
+  <div id="sea" aria-hidden="true"></div>
+  <div id="veil"></div>
   <div id="dim"></div>
   <canvas id="art" role="img" aria-label="한 층씩 쌓이는 흰색 벤치"></canvas>
   <div id="plaza"><img src="assets/plaza.webp" alt="바닷가 광장의 흰 벤치에 나란히 앉아 바다를 보는 두 사람"></div>
@@ -86,19 +91,19 @@ dialog .main{width:100%;margin-top:18px}
   </section>
   <section class="scene" id="s2">
     <h2 id="buildT">화면을 꾹<br>눌러 보세요</h2>
-    <p id="buildP">누르는 동안 무언가 한 층씩 쌓입니다.</p>
+    <p id="buildP">무엇이 만들어질까요?</p>
   </section>
   <section class="scene" id="s3">
-    <h2>지금 앉은 이 자리,<br>무엇이었을까요?</h2>
+    <h2>이 자리는 원래<br>무엇이었을까요?</h2>
   </section>
   <section class="scene" id="s4">
     <h2>울산항에서 쓰던<br>로프와 안전모였습니다</h2>
-    <p>배를 묶고, 현장을 지키고, 이제는 쉴 자리가 되었습니다.</p>
+    <p>배를 묶고 사람을 지키던 물건이, 이제 당신의 쉴 자리가 되었습니다.</p>
   </section>
   <section class="scene" id="s5">
     <img src="assets/logo.png" alt="울산항만공사">
-    <h2>이 쉼은<br>울산항만공사가<br>준비했습니다</h2>
-    <p>다 쓴 물건에도 다음 자리가 있습니다. 당신의 분리배출도 그 시작이 될 수 있어요.</p>
+    <h2>이 자리는<br>울산항만공사가<br>마련했습니다</h2>
+    <p>다 쓴 물건에도 다음 자리가 있습니다. 당신의 분리배출이 그 시작입니다.</p>
     <div id="act"><button class="main" id="sortB" type="button">분리배출 함께하기</button><div class="row"><button class="link" id="makeB" type="button">만들어진 과정 보기</button><button class="link" id="again" type="button">조금 더 쉬기</button></div></div>
   </section>
 
@@ -133,70 +138,27 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), ease=x=>x<.5?4*x*x*x:1-Math.
 
 /* ---- time of day: Korean clock, whatever the phone is set to ---- */
 const T={
- dawn:{n:'아침',p:'하루가 시작되는 시간, 바다를 잠깐 건네드립니다.',top:[.20,.33,.50],low:[.96,.74,.62],deep:[.05,.17,.25],sun:[1,.80,.58],pos:[.28,.085],star:0},
- day:{n:'낮',p:'바쁜 하루의 한가운데, 바다를 잠깐 건네드립니다.',top:[.10,.34,.60],low:[.66,.82,.90],deep:[.02,.20,.31],sun:[1,.97,.88],pos:[.35,.60],star:0},
- dusk:{n:'노을',p:'해가 지는 시간, 바다를 잠깐 건네드립니다.',top:[.20,.17,.36],low:[.98,.52,.30],deep:[.06,.09,.18],sun:[1,.62,.32],pos:[-.22,.05],star:.15},
- night:{n:'밤',p:'하루를 마치는 시간, 바다를 잠깐 건네드립니다.',top:[.018,.04,.10],low:[.09,.17,.28],deep:[.008,.028,.06],sun:[.78,.86,1],pos:[.2,.17],star:1}};
+ dawn:{n:'아침',v:.5,p:'하루가 시작되는 시간입니다.\n앉은 자리에서 바다를 만나 보세요.'},
+ day:{n:'낮',v:.52,p:'바쁜 하루의 한가운데입니다.\n앉은 자리에서 바다를 만나 보세요.'},
+ dusk:{n:'노을',v:.42,p:'해가 지는 시간입니다.\n앉은 자리에서 바다를 만나 보세요.'},
+ night:{n:'밤',v:.25,p:'하루를 마치는 시간입니다.\n앉은 자리에서 바다를 만나 보세요.'}};
 const hr=(new Date().getUTCHours()+9)%24;
-let now=hr>=5&&hr<9?'dawn':hr>=9&&hr<17?'day':hr>=17&&hr<20?'dusk':'night', cur=JSON.parse(JSON.stringify(T[now]));
-function setTime(k){now=k;$('hello').textContent=T[k].p;for(const b of $('times').children)b.setAttribute('aria-pressed',b.dataset.k===k)}
+let now=hr>=5&&hr<9?'dawn':hr>=9&&hr<17?'day':hr>=17&&hr<20?'dusk':'night';
+/* real footage; only the clip for the chosen hour is fetched */
+const clips={}, sea=$('sea');
+function play(v){if(still||document.hidden)return;const q=v.play();if(q)q.catch(()=>{})}
+function showSea(k){
+  if(!clips[k]){const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload=still?'none':'auto';v.poster=`assets/sea-${k}.webp`;v.src=`assets/sea-${k}.mp4`;sea.append(v);clips[k]=v;v.offsetWidth}
+  for(const i in clips){clips[i].classList.toggle('on',i===k);if(i===k)play(clips[i]);else clips[i].pause()}
+  stage.style.setProperty('--v',T[k].v)}
+/* phones in low-power mode start video only after a touch */
+addEventListener('pointerdown',()=>{if(clips[now].paused&&+stage.dataset.s<5)play(clips[now])},true);
+function setTime(k){now=k;$('hello').textContent=T[k].p;for(const b of $('times').children)b.setAttribute('aria-pressed',b.dataset.k===k);showSea(k)}
 $('times').innerHTML=Object.keys(T).map(k=>`<button type="button" data-k="${k}">${T[k].n}</button>`).join('');
 $('times').onclick=e=>e.target.dataset.k&&setTime(e.target.dataset.k);
 setTime(now);
 
-/* ---- sea ---- */
-const FS=`precision highp float;
-uniform vec2 R;uniform float t,B,H,star;uniform vec3 top,low,deep,sunc;uniform vec2 sun;
-float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
-vec3 sky(vec3 d,float c){
-  float y=max(d.y,0.);vec3 k=mix(low,top,1.-exp(-y*3.6));
-  vec3 s=normalize(vec3(sun,-1.));float a=max(dot(d,s),0.);
-  k+=sunc*(pow(a,900.)*1.3+pow(a,60.)*.28+pow(a,7.)*.20)*(1.-star*.55);
-  if(c>.5){float q=fbm(vec2(d.x*2.2+t*.006,y*7.)+3.);float m=smoothstep(.46,.86,q)*smoothstep(.0,.12,y);
-    k=mix(k,mix(low,vec3(dot(low,vec3(.4)))+sunc*.35,.45),m*(.42-star*.25));
-    vec2 g=d.xy*95.;float r=h(floor(g));k+=star*step(.985,r)*smoothstep(.32,.0,length(fract(g)-.5))*smoothstep(.08,.4,y)*(.5+.5*sin(t*.8+r*900.))*.9;}
-  return k;}
-float w(vec2 p){float s=0.;vec2 q=p+vec2(0,t*.55);
-  s+=sin(q.y*1.05+sin(q.x*.35+t*.2)*1.3)*.42;
-  s+=n(q*vec2(.9,1.7)+t*.18)*.62;s+=n(q*vec2(2.1,3.9)-t*.33)*.27;s+=n(q*vec2(5.2,9.)+t*.6)*.10;return s;}
-void main(){
-  vec2 u=(gl_FragCoord.xy-.5*R)/R.x;float hz=(H-.5)*R.y/R.x;
-  vec3 d=normalize(vec3(u.x,u.y-hz,-1.05));vec3 c;
-  if(d.y>0.){c=sky(d,1.);
-    /* a ship far out: the only hint of the port */
-    vec2 s=vec2(u.x-(.62-mod(t*.0035+.36,1.5)),u.y-hz)*1.;
-    float b=step(abs(s.x),.062)*step(s.y,.0075)+step(abs(s.x-.047),.008)*step(s.y,.021)+step(abs(s.x-.051),.003)*step(s.y,.026)+step(abs(s.x+.035),.0008)*step(s.y,.015);
-    c=mix(c,mix(low,deep,.62),clamp(b,0.,1.)*.8);
-    c+=vec3(1.,.8,.5)*star*(smoothstep(.004,.0,length(s-vec2(.047,.0215)))+smoothstep(.003,.0,length(s-vec2(-.058,.01))));
-  }else{
-    float z=(1.5+B*.25)/max(-d.y,.0015);vec2 p=d.xz*z*1.25;float f=1./(1.+z*z*.0035);
-    float e=.03+z*.004;float a=w(p);
-    vec3 N=normalize(vec3(-(w(p+vec2(e,0))-a)/e*.30*f,1.,-(w(p+vec2(0,e))-a)/e*.30*f));
-    vec3 r=reflect(d,N);r.y=abs(r.y);float F=.03+.97*pow(1.-max(dot(-d,N),0.),5.);
-    c=mix(deep*(1.+a*.35),sky(r,0.),clamp(F,0.,.92));
-    vec3 s=normalize(vec3(sun,-1.));c+=sunc*pow(max(dot(r,s),0.),160.)*(.75-star*.3);
-    c+=low*.05*smoothstep(.75,1.25,a)*f;
-    c=mix(c,low,(1.-smoothstep(0.,.03,-d.y))*.45);
-  }
-  c*=1.-.22*smoothstep(.35,1.1,length(u*vec2(1.,.55)));
-  c*=1.-.20*smoothstep(.12,.5,u.y-hz)*(1.-star);
-  gl_FragColor=vec4(c+(h(gl_FragCoord.xy)-.5)/200.,1.);}`;
-const sea=$('sea'), gl=sea.getContext('webgl',{antialias:false,powerPreference:'low-power'}); let U=null;
-if(gl){
-  const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
-  const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);
-  if(gl.getProgramParameter(P,gl.LINK_STATUS)){gl.useProgram(P);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(P,0,'p');const l=gl.getAttribLocation(P,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
-    U={};for(const k of['R','t','B','H','star','top','low','deep','sunc','sun'])U[k]=gl.getUniformLocation(P,k)}
-}
-let seaQ=1, W=0,Hh=0,dpr=1;
-function drawSea(t,b){
-  const g=T[now];for(const k of['top','low','deep','sun','pos'])cur[k]=cur[k].map((v,i)=>v+(g[k][i]-v)*(still?1:.035));cur.star+=(g.star-cur.star)*(still?1:.035);
-  if(!U)return;
-  gl.uniform2f(U.R,sea.width,sea.height);gl.uniform1f(U.t,t);gl.uniform1f(U.B,b);gl.uniform1f(U.H,.43+b*.045);gl.uniform1f(U.star,cur.star);
-  gl.uniform3fv(U.top,cur.top);gl.uniform3fv(U.low,cur.low);gl.uniform3fv(U.deep,cur.deep);gl.uniform3fv(U.sunc,cur.sun);gl.uniform2fv(U.sun,cur.pos);gl.drawArrays(gl.TRIANGLES,0,3);
-}
+let W=0,Hh=0,dpr=1;
 
 /* ---- bench: printed row by row from the photo, later a window on the port ---- */
 const BW=882,BH=356,N=44,Y0=12,Y1=346, shape=new Path2D('__BENCH__');
@@ -262,7 +224,7 @@ function audio(on){
 function tick(){if(navigator.vibrate)try{navigator.vibrate(5)}catch(e){}
   if(!snd)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=300+p*260;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g).connect(master);o.start(t);o.stop(t+.1)}
 $('play').onclick=$('mute').onclick=()=>audio(!snd);
-document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():snd&&ac.resume()});
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():snd&&ac.resume();document.hidden?clips[now].pause():+stage.dataset.s<5&&play(clips[now])});
 
 /* ---- scenes ---- */
 const HINT=['밀어서 계속','밀어서 계속','건너뛰기','답 보기','밀어서 계속',''];
@@ -272,13 +234,14 @@ function go(k){
   k=clamp(k,0,5);if(k===s&&since)return;const back=k<s;s=k;since=performance.now();stage.dataset.s=k;hold=auto=false;
   for(let i=0;i<6;i++)$('s'+i).classList.toggle('on',i===k);
   hint(false);
+  if(k===5)clips[now].pause();else play(clips[now]);
   if(k===1)breath0=since;
-  if(k===2){p=0;lastRow=0;done=false;$('buildT').innerHTML='화면을 꾹<br>눌러 보세요';$('buildP').textContent='누르는 동안 무언가 한 층씩 쌓입니다.'}
+  if(k===2){p=0;lastRow=0;done=false;$('buildT').innerHTML='화면을 꾹<br>눌러 보세요';$('buildP').textContent='무엇이 만들어질까요?'}
   if(k===3){p=1;openGo=0;open=0}
   if(k===4){p=1;openGo=1;if(back)open=1}
   if(k<3)openGo=open=0;
 }
-function finish(){done=true;hold=auto=false;$('buildT').innerHTML='벤치가<br>되었습니다';$('buildP').textContent='앉은 자리를 손끝으로 만져 보세요. 가는 결 하나하나가 쌓아 올린 층입니다.';hint(true,'밀어서 계속')}
+function finish(){done=true;hold=auto=false;$('buildT').innerHTML='지금 앉은<br>그 벤치입니다';$('buildP').textContent='손끝으로 만져 보세요. 방금 쌓은 결이 느껴집니다.';hint(true,'밀어서 계속')}
 const next=()=>go(s+1),prev=()=>go(s-1);
 $('next').onclick=next;$('again').onclick=()=>go(0);
 
@@ -304,15 +267,13 @@ addEventListener('blur',()=>hold=false);
 for(const[b,g]of[['sortB','sort'],['makeB','make']]){$(b).onclick=()=>$(g).showModal();$(g).onclick=e=>{if(e.target===$(g)||e.target.classList.contains('main'))$(g).close()}}
 
 /* ---- loop ---- */
-const size=()=>{W=stage.clientWidth;Hh=stage.clientHeight;dpr=Math.min(devicePixelRatio||1,3);art.width=W*dpr;art.height=Hh*dpr;const q=Math.min(1,560/W)*Math.min(dpr,1.5)*seaQ;sea.width=W*q;sea.height=Hh*q;if(gl)gl.viewport(0,0,sea.width,sea.height);artKey=''};
+const size=()=>{W=stage.clientWidth;Hh=stage.clientHeight;dpr=Math.min(devicePixelRatio||1,3);art.width=W*dpr;art.height=Hh*dpr;artKey=''};
 const ro=new ResizeObserver(size);ro.observe(stage);size();
-let pt=0,ts=0,slow=0,said='';const IN=4500,OUT=5500;
+let pt=0,said='';const IN=4500,OUT=5500;
 function frame(t){
-  const dt=Math.min(120,t-pt||16);pt=t;if(!still)ts+=dt/1000;
-  /* phones that can't keep up get a softer sea, not a stuttering one */
-  if(seaQ>.3&&!document.hidden){slow=dt>30?slow+1:Math.max(0,slow-1);if(slow>20){slow=0;seaQ*=.75;size()}}
+  const dt=Math.min(120,t-pt||16);pt=t;
   const c=(t-breath0)%(IN+OUT),inn=c<IN,b=inn?.5-.5*Math.cos(Math.PI*c/IN):.5+.5*Math.cos(Math.PI*(c-IN)/OUT);
-  if(s<4)drawSea(ts,still?.4:b);
+  if(s<4&&!still)sea.style.transform=`translateY(${(b-.5)*-4.5}%)`;
   if(surf&&snd){const n=ac.currentTime;surf.f.frequency.setTargetAtTime(420+b*1500,n,.15);surf.g.gain.setTargetAtTime(.16+b*.42,n,.15)}
   const w=inn?'들이쉬고':'내쉬고';if(s===1&&w!==said){said=w;$('cue').style.opacity=0;setTimeout(()=>{$('cue').textContent=w;$('cue').style.opacity=1},still?0:350)}
   const age=t-since;
