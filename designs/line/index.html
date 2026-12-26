@@ -123,7 +123,7 @@ let W=0,Hh=0,dpr=1;
 /* ---- the bench as strokes: every printed row is one or two of them ---- */
 const BW=882,BH=356,LV=34,Y0=14,Y1=344,M=40, shape=new Path2D('M54 12L45 15L36 19L27 25L19 34L15 43L13 52L14 61L16 70L18 79L22 88L25 97L30 106L34 115L39 124L43 133L48 142L52 151L56 160L60 169L63 178L66 187L68 196L70 205L72 214L74 223L76 232L77 241L78 250L80 259L81 268L83 277L86 286L88 295L92 304L96 313L101 322L104 331L109 339L118 344L127 345L136 345L145 345L154 345L163 345L172 345L181 345L190 345L199 345L208 345L217 345L226 345L235 345L244 345L253 345L262 345L271 345L280 345L289 345L298 345L307 345L316 345L325 345L334 345L343 345L352 345L361 345L370 345L379 345L388 345L397 345L406 345L415 345L424 345L433 345L442 345L451 345L460 345L469 345L478 345L487 345L496 345L505 345L514 345L523 345L532 345L541 345L550 345L559 345L568 345L577 345L586 345L595 345L604 345L613 345L622 345L631 345L640 345L649 345L658 345L667 345L676 345L685 345L694 345L703 345L712 345L721 345L730 345L739 345L748 345L757 345L766 343L775 341L784 338L790 331L792 322L793 313L794 304L795 295L796 286L797 277L799 268L800 259L802 250L803 241L805 232L807 223L808 214L810 205L812 196L815 187L817 178L820 169L824 160L828 151L832 142L837 133L841 124L846 115L851 106L855 97L859 88L863 79L865 70L866 61L866 52L867 45L864 36L858 27L849 21L840 16L831 13L822 12L813 12L804 12L795 14L786 16L777 20L768 23L759 28L750 34L741 40L732 47L723 55L714 63L705 72L696 81L687 89L678 97L669 105L660 113L651 119L642 124L633 129L624 133L615 137L606 140L597 143L588 145L579 147L570 149L561 150L552 152L543 153L534 154L525 155L516 156L507 156L498 156L489 157L480 157L471 158L462 158L453 159L444 159L435 159L426 159L417 159L408 159L399 158L390 158L381 157L372 157L363 156L354 156L345 155L336 154L327 153L318 151L309 150L300 148L291 146L282 143L273 140L264 137L255 133L246 129L237 124L228 118L219 111L210 104L201 96L192 88L183 79L174 71L165 62L156 54L147 47L138 39L129 33L120 28L111 23L102 19L93 16L84 14L75 12L66 12L57 12Z');
 const art=$('art'), cx=art.getContext('2d'), probe=document.createElement('canvas').getContext('2d'), segs=[];
-for(let i=0;i<LV;i++){const y=Y1-i*(Y1-Y0)/(LV-1);let a=-1;const g=[];for(let x=0;x<=BW;x+=2){const q=probe.isPointInPath(shape,x,y);if(q&&a<0)a=x;if(!q&&a>=0){g.push([a,x,y]);a=-1}}if(i%2)g.reverse();for(const v of g)segs.push([...v,i%2])}
+for(let i=0;i<LV;i++){const y=Y1-i*(Y1-Y0)/(LV-1);let a=-1;const g=[];for(let x=0;x<=BW;x+=2){const q=probe.isPointInPath(shape,x,y);if(q&&a<0)a=x;if(!q&&a>=0){g.push([a,x,y]);a=-1}}if(i%2)g.reverse();for(const v of g)segs.push([...v,i%2,i])}
 const N=segs.length, WHITE=[255,255,255], TEAL=[104,205,184], SAND=[238,214,170], SKY=[122,170,240], SUN=[245,150,40], YEL=[255,199,64], NAVY=[29,59,134];
 const U=()=>W*.86, base=()=>Hh*.72, small=()=>Math.min(.9,Hh*.0011+.12);
 /* each shape answers: where is point u of stroke i, how thick, what colour */
@@ -142,12 +142,12 @@ const SHAPES={
  bench:{at:()=>benchAt(U()/BW,base()),c:()=>WHITE,w:()=>U()/BW*(Y1-Y0)/(LV-1)*.6,rope:0},
  things:{at:()=>things,c:thingC,w:i=>i<=COIL+TOP?U()*.0245:U()*(i>=N-4?.016:.0125),rope:1},
  home:{at:()=>benchAt(U()/BW*small(),Hh*.745),c:()=>NAVY,w:()=>U()/BW*small()*(Y1-Y0)/(LV-1)*.5,rope:0}};
-let shp='bench',old='bench',mix=1,p=0,tail=0,lit=0;
+let shp='bench',old='bench',mix=1,p=0,lit=0;
 const to=k=>{if(k===shp)return;old=shp;shp=k;mix=still?1:0};
 /* slow scalars: each eases to what the scene asks for */
 const V={lines:0,sun:0,hy:.68,amp:1,ppl:0,ink:0}, GOAL=[
- {lines:1,sun:.2,hy:.68,amp:1,ppl:0,ink:0},{lines:9,sun:1,hy:.54,amp:1.7,ppl:0,ink:0},{lines:1,sun:-1.3,hy:.40,amp:.35,ppl:0,ink:0},
- {lines:0,sun:-1.3,hy:.40,amp:.3,ppl:0,ink:0},{lines:0,sun:-1.3,hy:.40,amp:.3,ppl:0,ink:0},{lines:1,sun:0,hy:.535,amp:.5,ppl:1,ink:1}];
+ {lines:1,sun:.2,hy:.68,amp:1,ppl:0,ink:0},{lines:9,sun:1,hy:.54,amp:1.7,ppl:0,ink:0},{lines:1,sun:-1.3,hy:.728,amp:0,ppl:0,ink:0},
+ {lines:1,sun:-1.3,hy:.728,amp:0,ppl:0,ink:0},{lines:0,sun:-1.3,hy:.728,amp:.3,ppl:0,ink:0},{lines:1,sun:0,hy:.535,amp:.5,ppl:1,ink:1}];
 const rgb=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`, blend=(a,b,m)=>a.map((v,i)=>v+(b[i]-v)*m);
 const wave=(x,j,t)=>(Math.sin(x*.011+t*.0007+j*.9)+Math.sin(x*.023-t*.0005+j*1.7)*.45);
 function draw(t,b){
@@ -157,36 +157,30 @@ function draw(t,b){
   const up=sc===1?(-.25+b*1.5):V.sun*1.15, sy=hy-R*up;
   if(up>-1){cx.save();cx.beginPath();cx.rect(0,0,W,hy);cx.clip();cx.fillStyle=night&&sc<2?'#f3e6c4':rgb(SUN,1);cx.beginPath();cx.arc(W*(sc===5?.74:.5),sy,R*(sc===5?.62:1),0,7);cx.fill();cx.restore()}
   /* the horizon, and the water under it */
-  const feeding=sc===2;
   for(let j=0;j<10;j++){const a=clamp(V.lines-j)*(j?.75-j*.065:1);if(a<=.01)continue;
     const y=hy+(j?Math.pow(j,1.4)*Hh*.0165:0),am=V.amp*(j?1.8+j*.55:2.4)*(sc===1?.6+b*.8:1);
     cx.strokeStyle=rgb(ink,a);cx.lineWidth=j?2.2:3.2;cx.beginPath();
-    if(feeding){const tp=tipXY();const bend=clamp(clampBuild());const xe=W*.60;
-      cx.moveTo(W*1.05,y+wave(W*1.05,j,T)*am);for(let x=W*1.05;x>xe+W*.12;x-=8)cx.lineTo(x,y+wave(x,j,T)*am);
-      if(bend>0){cx.bezierCurveTo(xe,y,W*.5,y+(tp[1]-y)*.25,tp[0]+(W*.5-tp[0])*.35,tp[1]-(tp[1]-y)*.32);cx.quadraticCurveTo(tp[0],tp[1]-(tp[1]-y)*.12,tp[0],tp[1])}
-      if(bend<1){cx.save();cx.globalAlpha=1-bend;for(let x=xe+W*.12;x>-10;x-=8)cx.lineTo(x,y+wave(x,j,T)*am);cx.stroke();cx.restore();continue}
-      if(tail>0){const L=W*.55+(tp[1]-y)*1.4;cx.setLineDash([L*(1-tail),L*4]);cx.lineDashOffset=-L*tail*0}
-    }else for(let x=-10;x<=W+10;x+=8)x<0?cx.moveTo(x,y+wave(x,j,T)*am):cx.lineTo(x,y+wave(x,j,T)*am);
-    if(!(feeding&&tail>=1))cx.stroke();cx.setLineDash([])}
+    for(let x=-10;x<=W+10;x+=8)x<0?cx.moveTo(x,y+wave(x,j,T)*am):cx.lineTo(x,y+wave(x,j,T)*am);
+    cx.stroke()}
   if(V.ppl>.01)people(V.ppl);
   if(sc<2)return;
   /* strokes, each travelling a little after the one before */
-  const A=SHAPES[old],B=SHAPES[shp],pa=A.at(),pb=B.at(),f=p*N;
+  const A=SHAPES[old],B=SHAPES[shp],pa=A.at(),pb=B.at(),f=1+p*(LV-1);
   if(shp==='home'){cx.fillStyle='#fff';cx.globalAlpha=ease(clamp(mix*1.6-.6));const k=U()/BW*small();cx.save();cx.translate(W/2-BW/2*k,Hh*.745-Y1*k);cx.scale(k,k);cx.fill(shape);cx.restore();cx.globalAlpha=1}
-  for(let n=0;n<N;n++){const i=n,vis=clamp(f-i);if(vis<=0)break;
+  for(let n=0;n<N;n++){const i=n,vis=clamp(f-segs[i][4]);if(vis<=0)break; /* a whole row at a time, settling into place */
+    const land=(1-vis)*-7;cx.globalAlpha=vis;
     const m=ease(clamp(mix*1.55-(i/N)*.55)),sw=Math.sin(m*Math.PI);
     const c=blend(blend(A.c(i),B.c(i),m),WHITE,0),w=A.w(i)+(B.w(i)-A.w(i))*m,rope=(i<=COIL+TOP)?(A.rope+(B.rope-A.rope)*m):0;
-    cx.beginPath();const e=Math.max(1,Math.round(M*vis));
-    for(let q=0;q<=e;q++){const u=Math.min(q/M,vis),a=m<1?pa(i,u):null,d=m>0?pb(i,u):null;let x,y;
+    cx.beginPath();
+    for(let q=0;q<=M;q++){const u=q/M,a=m<1?pa(i,u):null,d=m>0?pb(i,u):null;let x,y;
       if(!a){x=d[0];y=d[1]}else if(!d){x=a[0];y=a[1]}else{x=a[0]+(d[0]-a[0])*m;y=a[1]+(d[1]-a[1])*m+sw*Math.sin(u*7+i*.7)*W*.035}
-      q?cx.lineTo(x,y):cx.moveTo(x,y)}
+      y+=land;q?cx.lineTo(x,y):cx.moveTo(x,y)}
     if(rope>.05){cx.strokeStyle=`rgba(16,32,80,${.55*rope})`;cx.lineWidth=w*1.28;cx.stroke()}
     cx.strokeStyle=rgb(c,1);cx.lineWidth=w;cx.stroke();
     if(rope>.05){cx.lineCap='butt';cx.setLineDash([1.6,w*.62]);cx.strokeStyle=`rgba(20,42,102,${.42*rope})`;cx.lineWidth=w*.8;cx.stroke();cx.setLineDash([]);cx.lineCap='round'}}
+  cx.globalAlpha=1;
   if(sc===2&&lit>0&&lit<1){const k=U()/BW,x=-W*.3+lit*W*1.6;cx.save();cx.translate(W/2-BW/2*k,base()-Y1*k);cx.scale(k,k);cx.clip(shape);cx.setTransform(dpr,0,0,dpr,0,0);const g=cx.createLinearGradient(x-W*.2,0,x+W*.2,0);g.addColorStop(0,rgb(SUN,0));g.addColorStop(.5,rgb(SUN,.75));g.addColorStop(1,rgb(SUN,0));cx.fillStyle=g;cx.fillRect(0,0,W,Hh);cx.restore()}
 }
-const clampBuild=()=>p*16;
-function tipXY(){const f=Math.min(p*N,N-.001),i=Math.floor(f);return SHAPES.bench.at()(i,f-i)}
 /* two people from behind, sitting upright, looking at the line */
 function people(a){const k=U()/BW*small(),sy=Hh*.745+(160-Y1)*k,h=BW*k*.30;
   for(const[dx,m,col]of[[-.105,1,rgb(NAVY,1)],[.10,.9,rgb(SUN,1)]]){const x=W/2+dx*BW*k,H=h*m,w=H*.33,e=ease(clamp(a*1.25-(dx>0?.25:0))),y=sy+H*.12;
@@ -220,7 +214,7 @@ function go(k){
   k=clamp(k,0,5);if(k===s&&since)return;s=k;since=performance.now();stage.dataset.s=k;hold=auto=false;
   for(let i=0;i<6;i++)$('s'+i).classList.toggle('on',i===k);
   hint(false);
-  stage.classList.remove('quiet');to(k===4?'things':k===5?'home':'bench');lit=tail=0;if(k>2){p=1;tail=1}if(k<2)p=0;
+  stage.classList.remove('quiet');to(k===4?'things':k===5?'home':'bench');lit=0;if(k>2)p=1;if(k<2)p=0;
   if(k<3){old=shp='bench';mix=1}
   if(k===1)breath0=since;
   
@@ -266,7 +260,7 @@ function frame(t){
   const age=t-since;
   if(!done||s!==2){const wait=[2600,IN+OUT,6000,1800,6200,1e9][s];if(age>wait&&!$('next').classList.contains('on')&&!(s===2&&(hold||auto)))hint(true,HINT[s])}
   if(s===2&&!done&&(hold||auto)){if($('next').classList.contains('on'))hint(false);p=still?1:Math.min(1,p+dt/6600);const r=Math.floor(p*LV);if(r!==lastRow){lastRow=r;tick()}if(p>=1)finish()}
-  if(s===2&&done){lit=still?1:Math.min(1,lit+dt/1500);tail=still?1:Math.min(1,tail+dt/900)}
+  if(s===2&&done)lit=still?1:Math.min(1,lit+dt/1500);
   if(mix<1)mix=Math.min(1,mix+dt/2400);
   draw(t,still?.6:b);requestAnimationFrame(frame);
 }

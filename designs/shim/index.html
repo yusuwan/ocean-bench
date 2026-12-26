@@ -175,19 +175,17 @@ let W=0,Hh=0,dpr=1;
 const BW=882,BH=356,N=30,NL=44,Y0=12,Y1=346, shape=new Path2D('M54 12L45 15L36 19L27 25L19 34L15 43L13 52L14 61L16 70L18 79L22 88L25 97L30 106L34 115L39 124L43 133L48 142L52 151L56 160L60 169L63 178L66 187L68 196L70 205L72 214L74 223L76 232L77 241L78 250L80 259L81 268L83 277L86 286L88 295L92 304L96 313L101 322L104 331L109 339L118 344L127 345L136 345L145 345L154 345L163 345L172 345L181 345L190 345L199 345L208 345L217 345L226 345L235 345L244 345L253 345L262 345L271 345L280 345L289 345L298 345L307 345L316 345L325 345L334 345L343 345L352 345L361 345L370 345L379 345L388 345L397 345L406 345L415 345L424 345L433 345L442 345L451 345L460 345L469 345L478 345L487 345L496 345L505 345L514 345L523 345L532 345L541 345L550 345L559 345L568 345L577 345L586 345L595 345L604 345L613 345L622 345L631 345L640 345L649 345L658 345L667 345L676 345L685 345L694 345L703 345L712 345L721 345L730 345L739 345L748 345L757 345L766 343L775 341L784 338L790 331L792 322L793 313L794 304L795 295L796 286L797 277L799 268L800 259L802 250L803 241L805 232L807 223L808 214L810 205L812 196L815 187L817 178L820 169L824 160L828 151L832 142L837 133L841 124L846 115L851 106L855 97L859 88L863 79L865 70L866 61L866 52L867 45L864 36L858 27L849 21L840 16L831 13L822 12L813 12L804 12L795 14L786 16L777 20L768 23L759 28L750 34L741 40L732 47L723 55L714 63L705 72L696 81L687 89L678 97L669 105L660 113L651 119L642 124L633 129L624 133L615 137L606 140L597 143L588 145L579 147L570 149L561 150L552 152L543 153L534 154L525 155L516 156L507 156L498 156L489 157L480 157L471 158L462 158L453 159L444 159L435 159L426 159L417 159L408 159L399 158L390 158L381 157L372 157L363 156L354 156L345 155L336 154L327 153L318 151L309 150L300 148L291 146L282 143L273 140L264 137L255 133L246 129L237 124L228 118L219 111L210 104L201 96L192 88L183 79L174 71L165 62L156 54L147 47L138 39L129 33L120 28L111 23L102 19L93 16L84 14L75 12L66 12L57 12Z');
 const load=s=>{const i=new Image;i.src=s;return i}, bench=load('assets/bench.webp'), port=load('assets/port.webp');
 const art=$('art'), cx=art.getContext('2d'), probe=document.createElement('canvas').getContext('2d');
-const rows=Array.from({length:N},(_,i)=>{const y=Y1-(i+.5)*(Y1-Y0)/N,seg=[];let a=-1;for(let x=0;x<=BW;x+=3){const q=probe.isPointInPath(shape,x,y);if(q&&a<0)a=x;if(!q&&a>=0){seg.push([a,x]);a=-1}}return seg});
 const lines=document.createElement('canvas');lines.width=BW*2;lines.height=BH*2;
 {const c=lines.getContext('2d');c.scale(2,2);c.clip(shape);c.lineWidth=1.6;for(let i=1;i<NL;i++){const y=Y1-i*(Y1-Y0)/NL;for(const[o,s]of[[0,'rgba(20,40,60,.26)'],[1.8,'rgba(255,255,255,.55)']]){c.strokeStyle=s;c.beginPath();c.moveTo(0,y+o);c.lineTo(BW,y+o);c.stroke()}}}
 /* the bench again, upside down and fading: its reflection on the water */
 const refl=document.createElement('canvas'),RH=200;refl.width=BW;refl.height=RH;
 bench.decode().then(()=>{const c=refl.getContext('2d');c.save();c.translate(0,Y1);c.scale(1,-1);c.drawImage(bench,0,0);c.restore();c.globalCompositeOperation='destination-in';const g=c.createLinearGradient(0,0,0,RH);g.addColorStop(0,'rgba(0,0,0,.42)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,BW,RH)}).catch(()=>{});
-const tipX=(i,q)=>{const g=rows[Math.min(i,N-1)],n=g.reduce((a,b)=>a+b[1]-b[0],0),v=i%2;if(p<=0)return BW/2;let l=q*n;for(const[a,b]of v?[...g].reverse():g){if(l<=b-a)return v?b-l:a+l;l-=b-a}return v?g[0][0]:g[g.length-1][1]};
 let p=0,open=0,openGo=0,lit=0,near=0,back=0,artKey='';
 function drawArt(t){
   const s=+stage.dataset.s; if(s<2)return;
   const key=[open<1&&!still?t:0,lit,near,back,p.toFixed(4),open.toFixed(4),W,Hh,bench.complete,port.complete].join();if(key===artKey)return;artKey=key;
-const e=ease(p), k0=W*.86/BW, k=k0*(1+1.05*(1-e))*(1+.09*ease(near)), LH=(Y1-Y0)/N;
-  const x=(W-BW*k)/2, y=(Hh*.62-(Y1-p*(Y1-Y0))*k)*(1-e)+(Hh*.5-BH*(k-k0)*.5)*e;
+const k0=W*.86/BW, k=k0*(1+.09*ease(near)), LH=(Y1-Y0)/N;
+  const x=(W-BW*k)/2, y=Hh*.5-BH*(k-k0)*.5;
   cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,Hh);
   const at=()=>{cx.setTransform(dpr*k,0,0,dpr*k,dpr*x,dpr*y)};
   if(open<1){
@@ -195,22 +193,13 @@ const e=ease(p), k0=W*.86/BW, k=k0*(1+1.05*(1-e))*(1+.09*ease(near)), LH=(Y1-Y0)
     cx.save();
     const g=cx.createRadialGradient(BW/2,0,10,BW/2,0,BW*.5);g.addColorStop(0,'rgba(0,8,16,.6)');g.addColorStop(1,'rgba(0,8,16,0)');
     cx.save();cx.translate(0,Y1+4);cx.scale(1,.07);cx.fillStyle=g;cx.fillRect(0,-BW/2,BW,BW);cx.restore();
-    {const wet=Math.min(RH,p*(Y1-Y0)),SL=8,D=v=>Math.round((y+(Y1-2+v)*k)*dpr);cx.save();cx.setTransform(1,0,0,1,0,0);
+    {const wet=Math.min(RH,(1+p*(N-1))/N*(Y1-Y0)),SL=8,D=v=>Math.round((y+(Y1-2+v)*k)*dpr);cx.save();cx.setTransform(1,0,0,1,0,0);
     for(let v=0;v<wet;v+=SL){const h=Math.min(SL,wet-v),o=still?0:Math.sin(v*.11+t*.0021)*(1+v*.045);cx.globalAlpha=1-v/wet;cx.drawImage(refl,0,v,BW,h,(x+o*k)*dpr,D(v),BW*k*dpr,D(v+h)-D(v))}cx.restore()}
-    const f=p*N,i=Math.min(N,Math.floor(f)),q=f-i;
+    const f=1+p*(N-1),i=Math.min(N,Math.floor(f)),q=f-i;
     const paint=()=>{if(bench.complete&&bench.naturalWidth)cx.drawImage(bench,0,0);cx.drawImage(lines,0,0,BW,BH)};
     const ty=i>=N?0:Y1-i*LH;
     cx.save();cx.beginPath();cx.rect(0,ty,BW,BH);cx.clip();paint();cx.restore();
-    if(i<N&&p>0){
-      const seg=rows[i],tot=seg.reduce((a,b)=>a+b[1]-b[0],0),rev=i%2;let left=q*tot,tip=null;
-      cx.save();cx.beginPath();
-      for(const[a,b]of rev?[...seg].reverse():seg){const l=Math.min(left,b-a);if(l<=0)break;cx.rect(rev?b-l:a,ty-LH,l,LH+1);tip=rev?b-l:a+l;left-=l}
-      cx.clip();paint();cx.restore();
-      if(tip!==null){const h=cx.createRadialGradient(tip,ty-LH/2,0,tip,ty-LH/2,34);h.addColorStop(0,'rgba(255,236,205,.95)');h.addColorStop(.25,'rgba(255,214,160,.4)');h.addColorStop(1,'rgba(255,214,160,0)');cx.fillStyle=h;cx.fillRect(tip-34,ty-40,68,68)}
-    }
-    if(p<1){const lv=Y1-i*LH, tx=tipX(i,q), ty0=-(y/k)-20, sx=BW/2+W*.2/k, sway=still?0:Math.sin(t*.0013)*W*.02/k;
-      cx.beginPath();cx.moveTo(sx,ty0);cx.bezierCurveTo(sx+sway,ty0*.45+lv*.45,tx+sway*1.6,lv-Hh*.2/k,tx,lv);cx.lineCap='round';
-      cx.strokeStyle='rgba(8,24,40,.35)';cx.lineWidth=LH*.95;cx.stroke();cx.strokeStyle='#eef1f0';cx.lineWidth=LH*.62;cx.stroke()}
+    if(i<N&&q>0){cx.save();cx.globalAlpha=q;cx.beginPath();cx.rect(0,ty-LH,BW,LH);cx.clip();paint();cx.restore()} /* a whole row at a time */
     /* unlit while it is being made; the light arrives when it is whole */
     if(lit<1||p<1){cx.save();cx.clip(shape);cx.beginPath();cx.rect(0,ty,BW,BH);cx.clip();cx.fillStyle=`rgba(12,30,52,${.34*(1-ease(lit))})`;cx.fillRect(0,0,BW,BH);
       if(lit>0){const m=-260+ease(lit)*(BW+520),g=cx.createLinearGradient(m-240,0,m+240,120);g.addColorStop(0,'rgba(255,240,214,0)');g.addColorStop(.5,'rgba(255,240,214,.6)');g.addColorStop(1,'rgba(255,240,214,0)');cx.fillStyle=g;cx.fillRect(0,0,BW,BH)}
@@ -222,7 +211,7 @@ const e=ease(p), k0=W*.86/BW, k=k0*(1+1.05*(1-e))*(1+.09*ease(near)), LH=(Y1-Y0)
     const a=clamp(open/.4)*N, z=ease(clamp((open-.5)/.5)), grow=1+z*z*20;
     const cxm=W/2, cym=y+BH*k*.68;
     cx.setTransform(dpr,0,0,dpr,0,0);cx.save();
-    if(z<1){cx.translate(cxm,cym);cx.scale(grow,grow);cx.translate(-cxm,-cym);cx.translate(x,y);cx.scale(k,k);cx.clip(shape);if(a<N){const i=Math.floor(a),q=(a-i)*BW,yy=Y1-i*LH;cx.beginPath();cx.rect(0,yy,BW,BH);cx.rect(i%2?BW-q:0,yy-LH,q,LH+.6);cx.clip()}cx.setTransform(dpr,0,0,dpr,0,0)}
+    if(z<1){cx.translate(cxm,cym);cx.scale(grow,grow);cx.translate(-cxm,-cym);cx.translate(x,y);cx.scale(k,k);cx.clip(shape);if(a<N){cx.beginPath();cx.rect(0,Y1-a*LH,BW,BH);cx.clip()}cx.setTransform(dpr,0,0,dpr,0,0)}
     const pw=port.naturalWidth,ph=port.naturalHeight,full=Math.max(W/pw,Hh/ph),small=W*1.0/pw*1.02;
     const zi=1-Math.pow(1-z,3), sc=small+(full-small)*zi, fy=ph*.525, tyy=(cym-BH*k*.03)*(1-z)+Hh*.60*z;
     let px=W/2-pw*sc/2-(1-zi)*W*.008, py=tyy-fy*sc;
@@ -311,7 +300,7 @@ let push=1.35,pt=0,said='';const IN=4500,OUT=5500;
 function frame(t){
   const dt=Math.min(120,t-pt||16);pt=t;
   const c=(t-breath0)%(IN+OUT),inn=c<IN,b=inn?.5-.5*Math.cos(Math.PI*c/IN):.5+.5*Math.cos(Math.PI*(c-IN)/OUT);
-  const want=s===2?1.03+.3*(1-ease(p)):1+(s<2?b*.05:.03);push+=(want-push)*(1-Math.exp(-dt/(s<1?1500:420)));
+  const want=1+(s<2?b*.05:.03);push+=(want-push)*(1-Math.exp(-dt/(s<1?1500:420)));
   if(s<4&&!still)sea.style.transform=`translateY(${(b-.5)*-4.5}%) scale(${push})`;
   $('lid').style.opacity=s===1&&!still?(1-b)*.8*clamp((t-since-400)/1500):0;
   stage.classList.toggle('quiet',(s===1&&t-since>3400)||(s===2&&!done&&(hold||auto)));
