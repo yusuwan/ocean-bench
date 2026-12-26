@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="ko" data-sc-lerp="0.14">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>바다에서 온 벤치 · 울산항만공사 자원순환 프로젝트</title>
+<meta name="claude:search" content="A mobile story page about a public bench 3D-printed from recycled harbour rope and hard hats, by a port authority. Each swipe moves to the next stop of one continuous photographic world: the bench, the harbour, washing, pellets, a large 3D printer, and back to people sitting on the bench. A loading screen prints the bench while the videos load, and a bench silhouette at the bottom fills layer by layer as progress.">
+<meta name="description" content="이 벤치는 울산항에서 쓰고 난 로프와 안전모를 3D 프린트 재료로 바꿔 만들었습니다. 울산항만공사 자원순환 프로젝트를 소개합니다.">
+<meta name="theme-color" content="#F2F5F4">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231D3B86'/><rect x='7' y='10' width='18' height='3' rx='1' fill='%23F2F5F4'/><rect x='7' y='15' width='18' height='3' rx='1' fill='%23F2F5F4'/><rect x='9' y='18' width='2' height='6' fill='%23F2F5F4'/><rect x='21' y='18' width='2' height='6' fill='%23F2F5F4'/></svg>">
+<link rel="preload" href="fonts/PretendardSubset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/p0.webp" as="image">
+<link rel="stylesheet" href="scrollcraft.css">
+<style>
+  @font-face {
+    font-family: "Pretendard";
+    src: url("fonts/PretendardSubset.woff2") format("woff2-variations");
+    font-weight: 45 920; font-display: swap;
+  }
+  :root {
+    --sc-canvas:     #F2F5F4;
+    --sc-surface:    #FFFFFF;
+    --sc-ink:        #0E1E3A;
+    --sc-ink-soft:   #2B3A57;
+    --sc-accent:     #1D3B86;
+    --sc-accent-ink: #F6FAF9;
+    --sc-font-display: "Pretendard", system-ui, sans-serif;
+    --sc-font-text:    "Pretendard", system-ui, sans-serif;
+
+    --map-w: 14rem;
+  }
+  /* the page moves one stop per gesture; the script owns every scroll */
+  html { background: var(--sc-canvas); scroll-behavior: auto !important; overscroll-behavior: none; }
+  body { color: var(--sc-ink); word-break: keep-all; overflow-wrap: break-word; overscroll-behavior: none; }
+
+  /* ------------------------------------------------------------ top bar -- */
+  .bar {
+    position: fixed; inset: 0 0 auto 0; z-index: 60;
+    display: flex; align-items: center; justify-content: flex-end; gap: var(--sc-4);
+    padding: var(--sc-4) var(--sc-gutter);
+    padding-top: max(var(--sc-4), env(safe-area-inset-top));
+    pointer-events: none;
+  }
+  .bar > * { pointer-events: auto; }
+  .nw { white-space: nowrap; }
+  .sc-world__seg > img.final-hq { z-index: 2; opacity: 0; will-change: opacity; }
+  .mark {
+    display: inline-flex; align-items: center;
+    padding: 0.45rem 0.7rem; border-radius: 10px;
+    background: color-mix(in oklab, var(--sc-surface) 92%, transparent);
+    box-shadow: var(--sc-e1);
+    text-decoration: none;
+  }
+  .mark img { display: block; height: 1.7rem; width: auto; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--sc-2);
+    min-height: 2.75rem; padding: 0 var(--sc-5);
+    border: 0; border-radius: 999px; cursor: pointer;
+    font: 600 var(--sc-t-sm)/1 var(--sc-font-text); letter-spacing: -0.005em; white-space: nowrap;
+    background: var(--sc-accent); color: var(--sc-accent-ink);
+    box-shadow: var(--sc-e1);
+    text-decoration: none;
+    transition: transform 140ms var(--sc-ease-out), background-color 160ms var(--sc-ease-out);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn--ghost {
+    background: color-mix(in oklab, var(--sc-surface) 86%, transparent);
+    color: var(--sc-ink); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sc-ink) 22%, transparent), var(--sc-e1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover { background: color-mix(in oklab, var(--sc-accent) 86%, #000); }
+    .btn--ghost:hover { background: var(--sc-surface); }
+  }
+  .btn:focus-visible, .mark:focus-visible, .sheet button:focus-visible {
+    outline: 2px solid var(--sc-accent); outline-offset: 3px;
+  }
+
+  /* ------------------------------------------------------- copy windows -- */
+  .say { max-width: 34rem; }
+  .say h1, .say h2 {
+    font-family: var(--sc-font-display); font-weight: 700; color: var(--sc-ink);
+    letter-spacing: -0.035em; line-height: 1.12; text-wrap: balance; margin: 0;
+  }
+  .say h1 { font-size: clamp(2.2rem, 1.5rem + 3vw, 4.1rem); }
+  .say h2 { font-size: clamp(1.8rem, 1.3rem + 2.1vw, 3.1rem); }
+  .say p {
+    margin: var(--sc-4) 0 0; font-size: var(--sc-t-lg); line-height: 1.6;
+    color: var(--sc-ink-soft); text-wrap: pretty; max-width: 30em; font-weight: 450;
+  }
+  .say .tag {
+    display: block; margin-bottom: var(--sc-4);
+    font-size: var(--sc-t-sm); font-weight: 600; color: var(--sc-accent); letter-spacing: 0.01em;
+  }
+  .say--top  { top: clamp(6rem, 16vh, 10rem); bottom: auto; }
+  .sc-copy--trail.say { text-align: left; right: calc(var(--sc-gutter) + var(--map-w) + var(--sc-7)); max-width: min(34rem, 44vw); }
+
+  /* scrims: one shape per anchor, sibling to the copy, never its child */
+  .scrim { position: absolute; pointer-events: none; opacity: 0; will-change: opacity; }
+  .scrim--lead {
+    inset: 0 auto 0 0; width: min(66vw, 58rem);
+    background: linear-gradient(90deg,
+      color-mix(in oklab, var(--sc-canvas) 95%, transparent) 0%,
+      color-mix(in oklab, var(--sc-canvas) 90%, transparent) 50%,
+      transparent 100%);
+  }
+  .scrim--trail {
+    inset: 0 0 0 auto; width: min(78vw, 72rem);
+    background: linear-gradient(270deg,
+      color-mix(in oklab, var(--sc-canvas) 95%, transparent) 0%,
+      color-mix(in oklab, var(--sc-canvas) 92%, transparent) 72%,
+      transparent 100%);
+  }
+  .scrim--top {
+    inset: 0 0 auto 0; height: 70vh;
+    background: linear-gradient(180deg,
+      color-mix(in oklab, var(--sc-canvas) 95%, transparent) 0%,
+      color-mix(in oklab, var(--sc-canvas) 86%, transparent) 55%,
+      transparent 100%);
+  }
+
+  /* the finale: an object placed in the sky above the bench */
+  .arrive { display: grid; gap: var(--sc-5); }
+  .arrive__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sc-4); margin-top: var(--sc-2); }
+  .arrive__by { display: block; height: 1.9rem; width: auto; }
+
+  /* --------------------------------------- signature: the bench prints ---- */
+  .map {
+    position: fixed; z-index: 55;
+    right: var(--sc-gutter); bottom: clamp(1.5rem, 6vh, 3.5rem);
+    width: var(--map-w);
+    padding: var(--sc-4);
+    border-radius: 14px;
+    background: color-mix(in oklab, var(--sc-surface) 92%, transparent);
+    box-shadow: var(--sc-e2), inset 0 0 0 1px color-mix(in oklab, var(--sc-ink) 8%, transparent);
+  }
+  .print svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .ghost { fill: none; stroke: color-mix(in oklab, var(--sc-ink) 30%, transparent); stroke-width: 0.8; stroke-dasharray: 2 2.4; }
+  .edge  { fill: none; stroke: var(--sc-ink); stroke-width: 1.1; opacity: 0; transition: opacity 300ms var(--sc-ease-out); }
+  .is-done .edge { opacity: 1; }
+  .bed { stroke: color-mix(in oklab, var(--sc-ink) 40%, transparent); stroke-width: 1.2; }
+  .noz { fill: var(--sc-accent); }
+  .is-done .noz { opacity: 0; }
+  .map__title {
+    margin: var(--sc-3) 0 var(--sc-2); font-size: var(--sc-t-xs); font-weight: 600; color: var(--sc-ink-soft);
+    display: flex; justify-content: space-between; gap: var(--sc-2);
+  }
+  .map__title output { font-variant-numeric: tabular-nums; color: var(--sc-ink); }
+  .map ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+  .wp {
+    display: flex; align-items: center; gap: var(--sc-2); width: 100%;
+    min-height: 1.75rem; padding: 0 var(--sc-2); border: 0; border-radius: 6px; cursor: pointer;
+    background: transparent; color: var(--sc-ink-soft);
+    font: 500 0.78rem/1.2 var(--sc-font-text); text-align: left;
+    transition: background-color 140ms var(--sc-ease-out);
+  }
+  .wp i { width: 7px; height: 7px; border-radius: 50%; flex: none;
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--sc-ink) 45%, transparent); }
+  .wp.is-past i { background: var(--sc-ink-soft); box-shadow: none; }
+  .wp[aria-current="step"] { color: var(--sc-ink); font-weight: 700; }
+  .wp[aria-current="step"] i { background: var(--sc-accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--sc-accent) 22%, transparent); }
+  .wp:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 1px; }
+  @media (hover: hover) and (pointer: fine) {
+    .wp:hover { background: color-mix(in oklab, var(--sc-ink) 6%, transparent); color: var(--sc-ink); }
+  }
+
+  /* ------------------------------------------------- loading: print a bench -- */
+  .loader {
+    position: fixed; inset: 0; z-index: 200;
+    display: grid; place-items: center; align-content: center; gap: 0;
+    padding: calc(2rem + env(safe-area-inset-top)) var(--sc-gutter) calc(2rem + env(safe-area-inset-bottom));
+    background: var(--sc-canvas); color: var(--sc-ink); text-align: center;
+    transition: opacity 600ms var(--sc-ease-out), visibility 0s linear 600ms;
+  }
+  .loader.is-gone { opacity: 0; visibility: hidden; }
+  .loader__logo { height: 2.6rem; width: auto; margin-bottom: clamp(2.5rem, 9vh, 4.5rem); }
+  .loader__bench { width: min(17rem, 72vw); }
+  .loader__stage { display: flex; align-items: flex-end; justify-content: center; gap: 0.4rem; }
+  .loader__mascot { width: auto; height: clamp(5.5rem, 15vh, 7.5rem); margin-bottom: 0.2rem; transform-origin: 50% 100%; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(-2deg); } }
+  .sheet__mascot { float: right; height: 6.2rem; width: auto; margin: -0.6rem -0.4rem 0.2rem 0.6rem; }
+  .steps { clear: both; }
+
+  .loader__bench svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .loader__pct {
+    margin: var(--sc-5) 0 0; font-size: 2.4rem; font-weight: 700; letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .loader__what { margin: var(--sc-3) 0 0; font-size: 1rem; font-weight: 600; }
+  .loader__note { margin: var(--sc-2) auto 0; max-width: 20rem; font-size: 0.85rem; color: var(--sc-ink-soft); text-wrap: balance; }
+  .loader__skip { margin-top: var(--sc-6); visibility: hidden; }
+  .loader__skip.is-shown { visibility: visible; }
+
+  /* ------------------------------------------------------- the sheet ----- */
+  .sheet {
+    border: 0; padding: 0; max-width: min(34rem, calc(100vw - 2rem)); width: 100%;
+    border-radius: 18px; background: var(--sc-surface); color: var(--sc-ink);
+    box-shadow: var(--sc-e3);
+  }
+  .sheet::backdrop { background: color-mix(in oklab, var(--sc-ink) 40%, transparent); }
+  .sheet__in { padding: clamp(1.5rem, 4vw, 2.5rem); }
+  .sheet h2 { margin: 0; font-size: var(--sc-t-xl); letter-spacing: -0.03em; line-height: 1.2; }
+  .sheet p { margin: var(--sc-3) 0 0; color: var(--sc-ink-soft); line-height: 1.6; }
+  .steps { list-style: none; margin: var(--sc-6) 0 0; padding: 0; display: grid; gap: var(--sc-4); }
+  .steps li { display: grid; grid-template-columns: 2.25rem 1fr; gap: var(--sc-3); align-items: start; }
+  .steps b { display: block; font-size: var(--sc-t-base); }
+  .steps span { color: var(--sc-ink-soft); font-size: var(--sc-t-sm); line-height: 1.55; }
+  .steps .dot {
+    width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center;
+    background: color-mix(in oklab, var(--sc-accent) 12%, var(--sc-surface)); color: var(--sc-accent);
+    font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .sheet__foot { margin-top: var(--sc-6); display: flex; justify-content: flex-end; gap: var(--sc-3); flex-wrap: wrap; }
+  .sheet__note { font-size: var(--sc-t-xs); margin-top: var(--sc-5) !important; }
+
+
+  /* ---------------------------------------------- desktop: 9:16 column --- */
+  .desk-side { display: none; }
+  @media (min-width: 861px) and (min-aspect-ratio: 3/4) {
+    :root { --col: min(100vw, 56.25vh); --col-l: calc(50vw - var(--col) / 2); }
+    html { background: #E9EEF4; }
+    body { background: #E9EEF4; }
+    .sc-world, .sc-world__copy, .sc-grain, .bar, [data-sc-progress] {
+      left: var(--col-l) !important; right: auto !important; width: var(--col) !important;
+    }
+    .sc-world { box-shadow: 0 30px 80px -30px rgb(20 33 61 / 0.35), 0 0 0 1px rgb(20 33 61 / 0.06); }
+    .map { left: var(--col-l) !important; right: auto !important; width: var(--col) !important; }
+    .sc-world__copy .say h1 { font-size: 2.05rem; }
+    .desk-side {
+      display: flex; flex-direction: column; justify-content: center; gap: 1.1rem;
+      position: fixed; top: 0; bottom: 0; z-index: 1;
+      width: calc(var(--col-l) - 4rem); max-width: 20rem;
+      color: var(--sc-ink);
+    }
+    .desk-side--l { right: calc(50vw + var(--col) / 2 + 3rem); align-items: flex-end; text-align: right; }
+    .desk-side--r { left: calc(50vw + var(--col) / 2 + 3rem); align-items: flex-start; }
+    .desk-side img.logo { height: 2.4rem; width: auto; }
+    .desk-side h2 { margin: 0; font-size: 1.35rem; line-height: 1.35; letter-spacing: -0.02em; }
+    .desk-side p { margin: 0; color: var(--sc-ink-soft); font-size: 0.92rem; line-height: 1.6; }
+    .desk-side img.qr { width: 9.5rem; height: 9.5rem; border-radius: 12px; background: #fff; padding: 0.5rem; box-shadow: var(--sc-e1); }
+  }
+  @media (min-width: 861px) and (min-aspect-ratio: 3/4) and (max-width: 1100px) { .desk-side { display: none; } }
+  /* ------------------------------------------------------------ phones --- */
+  @media (max-width: 860px), (min-aspect-ratio: 3/4) {
+    .bar .btn { display: none; }
+    .mark img { height: 1.45rem; }
+    .say, .sc-copy { max-width: none; }
+    .sc-copy--lead, .sc-copy--trail, .sc-copy--trail.say { inset-inline: var(--sc-gutter); max-width: none; bottom: calc(7.4rem + env(safe-area-inset-bottom)); top: auto; }
+    .say--top { top: auto; }
+    .say h1 { font-size: 2.05rem; }
+    .say h2 { font-size: 1.7rem; }
+    .say p { font-size: 1.02rem; }
+    .scrim--lead, .scrim--trail, .scrim--top {
+      inset: auto 0 0 0; width: auto; height: 58svh;
+      background: linear-gradient(0deg,
+        color-mix(in oklab, var(--sc-canvas) 94%, transparent) 0%,
+        color-mix(in oklab, var(--sc-canvas) 88%, transparent) 60%,
+        transparent 100%);
+    }
+    /* the bench prints along the bottom edge; the stops become a row */
+    .map {
+      left: 0; right: 0; bottom: 0; width: auto; border-radius: 14px 14px 0 0;
+      display: grid; grid-template-columns: 5.4rem 1fr; gap: var(--sc-3); align-items: center;
+      padding: var(--sc-3) var(--sc-gutter) calc(var(--sc-3) + env(safe-area-inset-bottom));
+    }
+    .map__title { margin: 0 0 var(--sc-1); }
+    .map ol { grid-template-columns: repeat(6, 1fr); gap: 0; }
+    .wp { flex-direction: column; justify-content: center; gap: 4px; min-height: 2.9rem; padding: 0; font-size: 0.64rem; text-align: center; }
+    .wp span { white-space: nowrap; }
+    /* the finale lands in the empty sky above the people on the bench */
+    #c0.sc-copy, #c5.sc-copy, #c6.sc-copy { top: calc(5.2rem + env(safe-area-inset-top)); bottom: auto; }
+    .scrim--top[data-scrim-for="c0"], .scrim--top[data-scrim-for="c5"], .scrim--top[data-scrim-for="c6"] {
+      inset: 0 0 auto 0; height: 62svh;
+      background: linear-gradient(180deg,
+        color-mix(in oklab, var(--sc-canvas) 95%, transparent) 0%,
+        color-mix(in oklab, var(--sc-canvas) 88%, transparent) 62%,
+        transparent 100%);
+    }
+    .scrim--top[data-scrim-for="c0"], .scrim--top[data-scrim-for="c5"] { height: 50svh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .loader { transition: none; }
+    .loader__mascot { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- one bench profile, traced from the bench itself, reused by the loader and the map -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="benchPath" d="__BENCH_PATH__"/>
+    <clipPath id="benchClip"><path d="__BENCH_PATH__"/></clipPath>
+    <pattern id="layers" width="200" height="2.6" patternUnits="userSpaceOnUse"><rect width="200" height="2.6" fill="#DDE5F0"/><rect y="2.0" width="200" height="0.6" fill="#9DAECB"/></pattern>
+  </defs>
+</svg>
+
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <img class="loader__logo" src="assets/upa-logo.png" alt="울산항만공사" width="485" height="129">
+  <div class="loader__stage">
+  <div class="loader__bench print-host" aria-hidden="true">
+    <svg viewBox="0 0 200 96">
+      <use href="#benchPath" class="ghost"/>
+      <g clip-path="url(#benchClip)"><rect class="printed" x="0" y="96" width="200" height="96" fill="url(#layers)"/></g>
+      <use href="#benchPath" class="edge"/>
+      <line class="bed" x1="4" y1="91" x2="196" y2="91"/>
+      <g class="noz"><rect x="-3" y="-11" width="6" height="8" rx="1"/><path d="M-1.6,-3 L1.6,-3 L0,0 Z"/></g>
+    </svg>
+  </div>
+  </div>
+  <p class="loader__pct"><output id="loadPct">0%</output></p>
+  <p class="loader__what">벤치를 출력하는 중입니다</p>
+  <p class="loader__note">고화질 영상을 불러오고 있어요. Wi‑Fi가 아니면 데이터가 사용될 수 있어요.</p>
+  <button class="btn btn--ghost loader__skip" type="button" id="loadSkip">기다리지 않고 보기</button>
+</div>
+
+<span data-sc-progress></span>
+<div class="sc-grain" aria-hidden="true"></div>
+
+<aside class="desk-side desk-side--l" aria-hidden="true">
+  <img class="logo" src="assets/upa-logo.png" alt="" width="485" height="129">
+  <h2>바다에서 온 벤치</h2>
+  <p>울산항만공사 자원순환 프로젝트</p>
+</aside>
+<aside class="desk-side desk-side--r">
+  <img class="qr" src="assets/qr.png" alt="휴대폰으로 여는 QR 코드" width="1080" height="1080">
+  <p>휴대폰 카메라로 스캔하면<br>세로 화면으로 볼 수 있어요.</p>
+</aside>
+
+<header class="bar">
+  <button class="btn" type="button" data-open-sheet>분리배출 함께하기</button>
+</header>
+
+<main id="top" data-sc-mode="worldflight" data-sc-seam="0.16">
+
+  <div data-sc-world aria-hidden="true">
+    <div data-sc-segment data-sc-w="0.9">
+      <img class="sc-world__poster" src="assets/p0.webp" alt="" decoding="async">
+      <video data-sc-scrub data-sc-src="assets/leg0.mp4" data-bytes="__B0__" muted playsinline preload="none"></video>
+    </div>
+    <div data-sc-segment data-sc-w="1">
+      <img class="sc-world__poster" src="assets/p1.webp" alt="" decoding="async">
+      <video data-sc-scrub data-sc-src="assets/leg1.mp4" data-bytes="__B1__" muted playsinline preload="none"></video>
+    </div>
+    <div data-sc-segment data-sc-w="1">
+      <img class="sc-world__poster" src="assets/p2.webp" alt="" decoding="async">
+      <video data-sc-scrub data-sc-src="assets/leg2.mp4" data-bytes="__B2__" muted playsinline preload="none"></video>
+    </div>
+    <div data-sc-segment data-sc-w="1">
+      <img class="sc-world__poster" src="assets/p3.webp" alt="" decoding="async">
+      <video data-sc-scrub data-sc-src="assets/leg3.mp4" data-bytes="__B3__" muted playsinline preload="none"></video>
+    </div>
+    <div data-sc-segment data-sc-w="1">
+      <img class="sc-world__poster" src="assets/p4.webp" alt="" decoding="async">
+      <video data-sc-scrub data-sc-src="assets/leg4.mp4" data-bytes="__B4__" muted playsinline preload="none"></video>
+    </div>
+    <div data-sc-segment data-sc-w="1.6" data-sc-linger="0.15">
+      <img class="sc-world__poster" src="assets/p5.webp" alt="" decoding="async">
+      <video data-sc-scrub data-sc-src="assets/leg5.mp4" data-bytes="__B5__" muted playsinline preload="none"></video>
+    </div>
+    <div data-sc-segment data-sc-w="1">
+      <img class="sc-world__poster" src="assets/p6.webp" alt="" decoding="async">
+      <video data-sc-scrub data-sc-src="assets/leg6.mp4" data-bytes="__B6__" muted playsinline preload="none"></video>
+      <img class="final-hq" id="finalHq" src="assets/final-hq.webp" alt="">
+    </div>
+  </div>
+
+  <!-- track (viewport-heights): legs start 0 0.9 1.9 2.9 3.9 4.9 6.5, end 7.5.
+       stops: 0 | 1.99 harbour | 2.99 washing | 3.99 pellets | 6.59 printed | 7.5 bench.
+       each copy window opens 0.35 before its stop and closes 0.45 after it. -->
+  <div data-sc-world-copy>
+    <div class="scrim scrim--top"   data-scrim-for="c0"></div>
+    <div class="scrim scrim--lead"  data-scrim-for="c2"></div>
+    <div class="scrim scrim--trail" data-scrim-for="c3"></div>
+    <div class="scrim scrim--lead"  data-scrim-for="c4"></div>
+    <div class="scrim scrim--top"   data-scrim-for="c5"></div>
+    <div class="scrim scrim--top"   data-scrim-for="c6"></div>
+
+    <div id="c0" class="sc-copy sc-copy--lead say say--top" data-sc-copy data-sc-window="hero">
+      <span class="tag">울산항만공사</span>
+      <h1>이 벤치는<br>울산항에서 시작됐습니다</h1>
+      <p>무엇으로 만들었는지, 함께 따라가 볼까요?</p>
+    </div>
+
+    <div id="c2" class="sc-copy sc-copy--lead say" data-sc-copy data-sc-window="0.2187 0.3253 0.4 0.45">
+      <h2>배를 묶던 로프,<br>현장을 지키던 안전모</h2>
+      <p>울산항만공사는 항만에서 쓰고 난 로프와 안전모를 버리지 않고 모았습니다.</p>
+    </div>
+
+    <div id="c3" class="sc-copy sc-copy--trail say" data-sc-copy data-sc-window="0.352 0.4587 0.4 0.45">
+      <h2>자르고, 씻고, 말리고</h2>
+      <p>다시 쓰일 수 있도록 깨끗하게 준비합니다.</p>
+    </div>
+
+    <div id="c4" class="sc-copy sc-copy--lead say" data-sc-copy data-sc-window="0.4853 0.592 0.4 0.45">
+      <h2>3D 프린트용<br>작은 알갱이로</h2>
+      <p>깨끗해진 로프와 안전모를 녹여, 3D 프린터에 넣을 수 있는 재료로 바꿉니다.</p>
+    </div>
+
+    <div id="c5" class="sc-copy sc-copy--lead say say--top" data-sc-copy data-sc-window="0.832 0.9387 0.4 0.45">
+      <h2>한 층씩 쌓아<br>벤치가 됩니다</h2>
+      <p>손끝으로 표면을 느껴 보세요. 가는 결 하나하나가 쌓아 올린 층입니다.</p>
+    </div>
+
+    <div id="c6" class="sc-copy sc-copy--lead say say--top arrive" data-sc-copy data-sc-window="finale">
+      <div>
+        <h2>울산항만공사가<br>다시 쓰는 방법</h2>
+        <p>버려질 자원에 새 쓰임을 찾고 있습니다. 당신의 분리배출도 그 시작이 될 수 있어요.</p>
+      </div>
+      <div class="arrive__acts">
+        <button class="btn" type="button" data-open-sheet>분리배출 함께하기</button>
+        <img class="arrive__by" src="assets/upa-logo.png" alt="울산항만공사" width="485" height="129">
+      </div>
+    </div>
+  </div>
+
+  <div data-sc-spacer aria-hidden="true"></div>
+</main>
+
+<!-- signature move: the bench prints itself. The nav is the bench's own side
+     profile; each stop lays down more layers from the bed upward, a nozzle
+     tracks the current layer, and arriving completes one bench. -->
+<nav class="map print-host" aria-label="벤치가 만들어진 과정">
+  <div class="print" aria-hidden="true">
+    <svg viewBox="0 0 200 96" preserveAspectRatio="xMidYMax meet">
+      <use href="#benchPath" class="ghost"/>
+      <g clip-path="url(#benchClip)"><rect class="printed" x="0" y="96" width="200" height="96" fill="url(#layers)"/></g>
+      <use href="#benchPath" class="edge"/>
+      <line class="bed" x1="4" y1="91" x2="196" y2="91"/>
+      <g class="noz"><rect x="-3" y="-11" width="6" height="8" rx="1"/><path d="M-1.6,-3 L1.6,-3 L0,0 Z"/></g>
+    </svg>
+  </div>
+  <div class="map__side">
+    <p class="map__title">벤치가 만들어지는 길 <output id="mapCount" aria-live="off">0%</output></p>
+    <ol>
+    <li><button class="wp" type="button" data-goto="0"><i aria-hidden="true"></i><span>시작</span></button></li>
+    <li><button class="wp" type="button" data-goto="1"><i aria-hidden="true"></i><span>모으기</span></button></li>
+    <li><button class="wp" type="button" data-goto="2"><i aria-hidden="true"></i><span>씻기</span></button></li>
+    <li><button class="wp" type="button" data-goto="3"><i aria-hidden="true"></i><span>녹이기</span></button></li>
+    <li><button class="wp" type="button" data-goto="4"><i aria-hidden="true"></i><span>쌓기</span></button></li>
+    <li><button class="wp" type="button" data-goto="5"><i aria-hidden="true"></i><span>쉬기</span></button></li>
+    </ol>
+  </div>
+</nav>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheet__in">
+    <h2 id="sheetTitle">분리배출, 이렇게 함께해요</h2>
+    <p>플라스틱이 다시 쓰이려면 깨끗하게, 종류별로 모여야 합니다. 네 가지만 기억해 주세요.</p>
+    <ol class="steps">
+      <li><span class="dot">1</span><div><b>비우기</b><span>용기 안의 내용물을 깨끗이 비웁니다.</span></div></li>
+      <li><span class="dot">2</span><div><b>헹구기</b><span>음식물이나 이물질이 묻었다면 물로 한 번 헹굽니다.</span></div></li>
+      <li><span class="dot">3</span><div><b>분리하기</b><span>라벨, 뚜껑처럼 재질이 다른 부분은 떼어 따로 버립니다.</span></div></li>
+      <li><span class="dot">4</span><div><b>섞지 않기</b><span>종류별로 나누어 정해진 수거함에 넣습니다.</span></div></li>
+    </ol>
+    <p class="sheet__note">자세한 품목별 배출 방법은 거주하시는 지자체 안내를 따라 주세요.</p>
+    <div class="sheet__foot">
+      <button class="btn btn--ghost" type="button" data-close-sheet>닫기</button>
+    </div>
+  </div>
+</dialog>
+
+
+<script src="scrollcraft.js"></script>
+<script>
+(function () {
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.querySelector('[data-sc-mode="worldflight"]');
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  scrollTo(0, 0);
+
+  // ---- the bench print, shared by the loader and the map ------------------
+  var BED = 90, TOP = __TOP__, LAYER = 2.6, X0 = __X0__, X1 = __X1__;
+  function printer(host) {
+    var rect = host.querySelector('.printed'), noz = host.querySelector('.noz');
+    var last = -1;
+    return function (p) {
+      p = Math.min(Math.max(p, 0), 1);
+      if (Math.abs(p - last) < 0.0005) return;
+      last = p;
+      var h = (BED - TOP) * p, layers = Math.floor(h / LAYER);
+      rect.setAttribute('y', (p >= 0.995 ? 0 : BED - layers * LAYER).toFixed(2));
+      var sweep = (h / LAYER) % 1, dir = layers % 2 ? 1 - sweep : sweep;
+      noz.setAttribute('transform', 'translate(' + (X0 + dir * (X1 - X0)).toFixed(1) + ',' + (BED - layers * LAYER).toFixed(2) + ')');
+      host.classList.toggle('is-done', p >= 0.995);
+    };
+  }
+
+  // ---- loading: fetch every clip once, then play them from memory ---------
+  var loader = document.getElementById('loader');
+  var loadPct = document.getElementById('loadPct');
+  var skip = document.getElementById('loadSkip');
+  var loadPrint = printer(loader);
+  var vids = Array.prototype.slice.call(root.querySelectorAll('video[data-sc-src]'));
+  var started = false, ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var got = vids.map(function () { return 0; });
+  var want = vids.map(function (v) { return +v.getAttribute('data-bytes') || 1; });
+  var shown = 0, target = 0;
+  function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
+  (function ease() {            // the counter glides toward the bytes received
+    if (started && shown >= 0.999) return;
+    shown += (target - shown) * 0.18;
+    if (target - shown < 0.002) shown = target;
+    loadPrint(shown);
+    loadPct.textContent = Math.floor(shown * 100) + '%';
+    requestAnimationFrame(ease);
+  })();
+
+  function grab(v, i) {
+    var url = v.getAttribute('data-sc-src');
+    return fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function (r) {
+      if (!r.ok) throw new Error(url + ' ' + r.status);
+      var len = +r.headers.get('content-length');
+      if (len) want[i] = len;
+      if (!r.body || !r.body.getReader) return r.blob().then(function (b) { got[i] = want[i]; target = sum(got) / sum(want); return b; });
+      var rd = r.body.getReader(), parts = [];
+      return (function pump() {
+        return rd.read().then(function (x) {
+          if (x.done) return new Blob(parts, { type: 'video/mp4' });
+          parts.push(x.value); got[i] += x.value.length;
+          target = Math.min(sum(got) / sum(want), 0.99);
+          return pump();
+        });
+      })();
+    }).then(function (blob) {
+      v.setAttribute('data-sc-src', URL.createObjectURL(blob));
+    });
+  }
+  var skipTimer = setTimeout(function () { skip.classList.add('is-shown'); }, 9000);
+  skip.addEventListener('click', function () { if (ctrl) ctrl.abort(); start(); });
+  Promise.all(vids.map(grab)).then(function () { target = 1; setTimeout(start, 450); })
+    .catch(function () { start(); });
+
+  // ---- the page itself ----------------------------------------------------
+  function start() {
+    if (started) return;
+    started = true;
+    clearTimeout(skipTimer);
+    window.__sc = ScrollCraft.mount(document);
+    function relayout() { dispatchEvent(new Event('resize')); }
+    relayout();
+    addEventListener('load', relayout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+    var first = vids[0];
+    var done = false;
+    function reveal() { if (done) return; done = true; loader.classList.add('is-gone'); loader.setAttribute('aria-hidden', 'true'); }
+    first.addEventListener('loadeddata', function () { setTimeout(reveal, 150); });
+    setTimeout(reveal, 1200);
+    run();
+  }
+
+  function run() {
+    var segs = Array.prototype.map.call(root.querySelectorAll('[data-sc-segment]'), function (el) {
+      return parseFloat(el.getAttribute('data-sc-w')) || 1;
+    });
+    var total = segs.reduce(function (a, b) { return a + b; }, 0);
+    // where each stop lands, in viewport-heights: just past the seam into the
+    // leg that opens on that stage, so one clean frame of it is on screen
+    var stops = [0, 1.99, 2.99, 3.99, 6.59, total];
+    var PEAK = [3.9, 6.5];
+    var count = document.getElementById('mapCount');
+    var map = document.querySelector('.map');
+    var mapPrint = printer(map);
+    var wps = Array.prototype.slice.call(document.querySelectorAll('.wp'));
+    var sheet = document.getElementById('sheet');
+    var scrims = Array.prototype.map.call(document.querySelectorAll('[data-scrim-for]'), function (el) {
+      return { el: el, copy: document.getElementById(el.getAttribute('data-scrim-for')) };
+    });
+    var lastPct = -1, lastCur = -1;
+    var idx = 0, anim = null, lockUntil = 0, queued = 0;
+
+    function top() { return root.getBoundingClientRect().top + scrollY; }
+    function tNow() { return Math.min(Math.max((scrollY - top()) / (innerHeight || 1), 0), total); }
+    function yOf(t) { return Math.round(top() + t * innerHeight); }
+
+    var finalHq = document.getElementById('finalHq');
+    (function tick() {
+      var t = tNow(), p = t / total;
+      mapPrint(p);
+      var pct = Math.round(p * 100);
+      if (pct !== lastPct) { count.textContent = pct + '%'; lastPct = pct; }
+      var cur = idx;
+      if (cur !== lastCur) {
+        wps.forEach(function (b, i) {
+          if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+          b.classList.toggle('is-past', i < cur);
+        });
+        lastCur = cur;
+      }
+      scrims.forEach(function (s) { s.el.style.opacity = s.copy.style.opacity || '0'; });
+      if (finalHq) finalHq.style.opacity = String(Math.min(1, Math.max(0, (t - (total - 0.16)) / 0.12)));
+      requestAnimationFrame(tick);
+    })();
+
+    // ---- one stop per gesture ---------------------------------------------
+    function easeInOut(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+    function go(i, instant) {
+      i = Math.max(0, Math.min(stops.length - 1, i));
+      var from = scrollY, to = yOf(stops[i]);
+      var t0 = tNow(), t1 = stops[i], dt = Math.abs(t1 - t0);
+      idx = i;
+      if (anim) cancelAnimationFrame(anim);
+      anim = null;
+      if (instant || reduce || dt < 0.01) { scrollTo(0, to); lockUntil = performance.now() + 250; return; }
+      var dur = Math.min(Math.max(700 + 1100 * dt, 1300), 3600);
+      var lo = Math.min(t0, t1), hi = Math.max(t0, t1);
+      if (lo < PEAK[1] && hi > PEAK[0]) dur = Math.min(dur * 1.25, 4600);   // the peak gets the most time
+      var s = performance.now();
+      (function step(now) {
+        var k = Math.min((now - s) / dur, 1);
+        scrollTo(0, Math.round(from + (to - from) * easeInOut(k)));
+        if (k < 1) { anim = requestAnimationFrame(step); return; }
+        anim = null;
+        lockUntil = performance.now() + 280;
+        if (queued) { var q = queued; queued = 0; go(idx + q); }
+      })(s);
+    }
+    function nudge(dir) {
+      if (sheet.open) return;
+      if (anim) { queued = dir; return; }
+      if (performance.now() < lockUntil) return;
+      go(idx + dir);
+    }
+
+    // wheel and trackpads: one notch or one flick is one stop
+    var acc = 0, accTimer = 0;
+    addEventListener('wheel', function (e) {
+      if (sheet.open) return;
+      e.preventDefault();
+      if (anim || performance.now() < lockUntil) { lockUntil = Math.max(lockUntil, performance.now() + 220); acc = 0; return; }
+      acc += e.deltaY;
+      clearTimeout(accTimer); accTimer = setTimeout(function () { acc = 0; }, 180);
+      if (Math.abs(acc) > 28) { var d = acc > 0 ? 1 : -1; acc = 0; go(idx + d); }
+    }, { passive: false });
+
+    // touch: a swipe is a stop; native scrolling is held so nothing drifts
+    var y0 = null, x0 = null;
+    addEventListener('touchstart', function (e) {
+      if (sheet.open || e.touches.length > 1) { y0 = null; return; }
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX;
+    }, { passive: true });
+    addEventListener('touchmove', function (e) {
+      if (sheet.open) return;
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    addEventListener('touchend', function (e) {
+      if (y0 === null) return;
+      var t = e.changedTouches[0], dy = y0 - t.clientY, dx = x0 - t.clientX;
+      y0 = null;
+      if (Math.abs(dy) > 32 && Math.abs(dy) > Math.abs(dx)) nudge(dy > 0 ? 1 : -1);
+    }, { passive: true });
+
+    addEventListener('keydown', function (e) {
+      if (sheet.open || e.altKey || e.ctrlKey || e.metaKey) return;
+      var k = e.key, tag = (e.target && e.target.tagName) || '';
+      if (k === ' ' && (tag === 'BUTTON' || tag === 'A')) return;
+      var d = (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) ? 1
+            : (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) ? -1 : 0;
+      if (k === 'Home') { e.preventDefault(); go(0); return; }
+      if (k === 'End') { e.preventDefault(); go(stops.length - 1); return; }
+      if (d) { e.preventDefault(); nudge(d); }
+    });
+
+    // anything else that scrolls the page (a scrollbar drag, find-in-page)
+    // settles on the nearest stop once it stops moving
+    var idle = 0;
+    addEventListener('scroll', function () {
+      if (anim) return;
+      clearTimeout(idle);
+      idle = setTimeout(function () {
+        if (anim || sheet.open) return;
+        var t = tNow(), best = 0;
+        for (var i = 1; i < stops.length; i++) if (Math.abs(stops[i] - t) < Math.abs(stops[best] - t)) best = i;
+        if (Math.abs(stops[best] - t) > 0.01) go(best);
+      }, 180);
+    }, { passive: true });
+    addEventListener('resize', function () { if (!anim) go(idx, true); });
+
+    document.querySelectorAll('[data-goto]').forEach(function (b) {
+      b.addEventListener('click', function (e) { e.preventDefault(); go(+b.getAttribute('data-goto')); });
+    });
+
+    // ---- the participation sheet
+    document.querySelectorAll('[data-open-sheet]').forEach(function (b) {
+      b.addEventListener('click', function () { sheet.showModal(); });
+    });
+    sheet.querySelector('[data-close-sheet]').addEventListener('click', function () { sheet.close(); });
+    sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.close(); });
+
+    window.__stops = { go: go, get idx() { return idx; }, stops: stops, t: tNow };
+  }
+})();
+</script>
+</body>
+</html>
