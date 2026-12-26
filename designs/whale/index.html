@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>고래와 쌓는 벤치</title>
+<meta name="claude:search" content="A cheerful mobile page where a cartoon whale welcomes visitors on real sea footage, asks what a public bench was made from, and guides them through short clips of ropes and hard hats being collected, washed, melted and 3D printed. Visitors then add their own coloured layer and a short phrase to a bench built by everyone. A prototype of a QR landing page with sample entries.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#cfeaff">
+<style>
+@font-face{font-family:Jua;src:url(assets/jua.woff2) format("woff2");font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
+@font-face{font-family:Jua;src:url(assets/jua-latin.woff2) format("woff2");font-display:swap;unicode-range:U+20-7E}
+@font-face{font-family:Pretendard;src:url(assets/font.woff2) format("woff2");font-weight:45 920;font-display:swap}
+:root{color-scheme:light;--ink:#12305f;--blue:#1567c9;--sun:#ffc83d;--pop:cubic-bezier(.3,1.5,.5,1);--ease:cubic-bezier(.3,.1,.2,1);--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#b9e0fb;color:var(--ink);font:500 16px/1.55 Pretendard,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#stage{position:relative;height:100%;margin:auto;overflow:hidden;background:linear-gradient(#cfeaff,#f4fbff 62%);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media(min-width:560px){#stage{width:min(100%,56.25vh)}}
+h1,h2{margin:0;font:400 clamp(32px,9.4vw,40px)/1.24 Jua,Pretendard,sans-serif;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(27px,7.8vw,34px)}
+@media(min-width:560px){h1{font-size:clamp(28px,5vh,42px)}h2{font-size:clamp(25px,4.2vh,36px)}}
+p{margin:8px 0 0;text-wrap:balance}
+/* real places behind everything: the sea, the workshop, the plaza */
+.bg,.bg>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bg{opacity:0;transition:opacity .8s}.bg>*{opacity:0;transition:opacity 1s}.bg>.on{opacity:1}
+#sea{opacity:1}[data-s="5"] #film,[data-s="4"] #plaza{opacity:1}
+#film>*{transition:opacity .25s}#plaza img{opacity:1;object-position:50% 100%}
+#veil{position:absolute;inset:0;transition:opacity .6s;background:linear-gradient(rgba(var(--v),.88),rgba(var(--v),.72) 20%,rgba(var(--v),0) 52%)}
+#stage{--v:240,248,255}#stage.dark:not([data-s="4"]):not([data-s="5"]){--v:9,30,54;--head:#fff}
+[data-s="1"] #veil,[data-s="2"] #veil{background:rgba(var(--v),.66)}[data-s="3"] #veil{background:linear-gradient(rgba(var(--v),.8),rgba(var(--v),.3) 60%,rgba(var(--v),.6))}
+[data-s="5"] #veil{background:linear-gradient(rgba(240,248,255,.6),rgba(240,248,255,0) 17%)}
+#stage.play #veil{opacity:0}
+h1,h2,.scene>p,legend{color:var(--head,var(--ink))}
+/* the whale travels with the visitor */
+#stage.dark:not([data-s="4"]):not([data-s="5"]) #whale img{filter:brightness(.93)}
+#whale{position:absolute;left:0;top:0;width:200px;transition:transform .9s var(--ease);transform-origin:0 0;pointer-events:none}
+#whale div{animation:bob 3.2s ease-in-out infinite;transform-origin:50% 90%}
+#whale img{display:block;width:100%;transition:opacity .35s}
+#whale .r{position:absolute;inset:0;opacity:0}
+[data-s="4"] #whale .r{opacity:1}[data-s="4"] #whale .h{opacity:0}
+@keyframes bob{0%,100%{transform:translateY(3px) rotate(-1.5deg)}50%{transform:translateY(-5px) rotate(1.5deg)}}
+#bench{position:absolute;left:0;top:0;opacity:0;visibility:hidden;transition:transform .9s var(--ease),opacity .5s;transform-origin:0 0;touch-action:none}
+[data-s="2"] #bench,[data-s="3"] #bench{opacity:1;visibility:visible}
+#bench svg{display:block;width:100%;overflow:visible;isolation:isolate;filter:drop-shadow(0 10px 12px #0a244055)}#bench .tint{mix-blend-mode:multiply;opacity:.74}
+#bench g[data-i]{transition:transform .25s var(--pop),opacity .25s}
+#bench g.ghost{opacity:.35}#bench g.up{filter:brightness(1.12) saturate(1.5)}
+[data-s="2"] #bench{pointer-events:none}
+#bubble,#say{position:absolute;z-index:3;padding:9px 15px;border-radius:18px;background:#fff;box-shadow:0 5px 16px #1c5c9c2e;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s}
+#say{white-space:normal;max-width:min(250px,60vw);text-wrap:balance;line-height:1.45}
+#bubble small{display:block;font-size:13px;font-weight:500;color:#4a6590}
+#bubble::after,#say::after{content:"";position:absolute;left:var(--tip,50%);bottom:-7px;width:16px;height:16px;margin-left:-8px;background:inherit;transform:rotate(45deg);border-radius:3px}
+#say.side::after{left:0;bottom:22px}
+.on{opacity:1!important}
+/* scenes */
+.scene{position:absolute;inset:0;padding:calc(env(safe-area-inset-top,0px) + 30px) 24px calc(var(--safe) + 20px);display:flex;flex-direction:column;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
+.scene.on{visibility:visible;transition:opacity .5s .25s,visibility 0s}
+.scene.on button{pointer-events:auto}
+.foot{margin-top:auto;display:grid;justify-items:center;gap:4px}
+.go{position:relative;overflow:hidden;width:min(100%,340px);min-height:56px;padding:0 22px;border-radius:28px;background:var(--blue);color:#fff;font:400 20px/1 Jua,Pretendard,sans-serif;box-shadow:0 5px 0 #0d4a96;transition:transform .12s,box-shadow .12s,opacity .3s;touch-action:none}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #0d4a96}
+.go[disabled]{opacity:0;pointer-events:none}
+.go i{position:absolute;inset:0;background:var(--c,#ffc83d);transform-origin:0 0;transform:scaleX(var(--p,0))}.go span{position:relative}
+.go.busy span{color:var(--ink)}
+.link{min-height:44px;padding:0 8px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px}
+#s0 .foot{color:#fff;text-shadow:0 1px 6px #0a2440b3}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+#cards button{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;height:clamp(108px,19vh,150px);border-radius:22px;background:#fff;box-shadow:0 4px 0 #cfe3f5;font:400 18px/1.2 Jua,Pretendard,sans-serif;transition:transform .3s var(--pop),opacity .4s,box-shadow .2s}
+#cards svg{width:clamp(60px,10.500vh,84px);height:clamp(60px,10.500vh,84px)}
+#cards [aria-pressed=true]{box-shadow:0 0 0 4px var(--blue)}
+#cards.done button{opacity:.38;box-shadow:none;pointer-events:none!important}
+#cards.done .yes{opacity:1;box-shadow:0 0 0 4px var(--sun);transform:scale(1.04)}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;margin:0 0 6px;font-weight:650}
+#pick{margin-top:var(--room);display:grid;gap:12px}
+#cols,#msgs{display:flex;flex-wrap:wrap;gap:8px}
+#cols button{width:46px;height:46px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 2px 8px #1c5c9c33;transition:transform .25s var(--pop)}
+#cols [aria-pressed=true]{transform:scale(1.12);box-shadow:0 0 0 3px var(--head,var(--ink))}
+#msgs button{min-height:44px;padding:0 15px;border-radius:22px;background:#fff;box-shadow:0 2px 8px #1c5c9c1f;font-weight:600}
+#msgs [aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:0 0 0 2px #fff}
+#stats{display:flex;gap:10px;margin-top:var(--room)}
+#stats div{flex:1;padding:12px 14px;border-radius:18px;background:#fff;box-shadow:0 2px 10px #1c5c9c1a;font-size:14px;line-height:1.4}
+#stats b{display:block;font:400 25px/1.2 Jua,Pretendard,sans-serif;color:var(--blue)}
+.scene>.sample{font-size:13px;margin-top:10px;padding:8px 12px;border-radius:12px;background:#ffffffd9;color:#33517f}
+#s4 img{width:128px;margin-bottom:14px}
+#steps{display:flex;gap:6px;padding-right:50px;transition:opacity .3s}
+#steps li{flex:1;list-style:none;text-align:center;font:400 16px/1 Jua,Pretendard,sans-serif;padding:9px 0;border-radius:14px;background:#ffffffb3;color:#5b7297;transition:background .3s,color .3s}
+#steps .was{color:var(--ink)}#steps .now{background:var(--blue);color:#fff}
+ol{margin:0;padding:0}
+#stage.play .foot,#stage.play #back{opacity:0;pointer-events:none}.foot{transition:opacity .3s}#stage.play .foot button{pointer-events:none}
+#ring{transform-origin:0 0;position:absolute;left:0;top:0;width:200px;pointer-events:none;opacity:0;transition:opacity .4s}[data-s="0"] #ring{opacity:1}
+[data-s="0"] #whale img{-webkit-mask:linear-gradient(#000 80%,transparent 97%);mask:linear-gradient(#000 80%,transparent 97%)}
+#ring ellipse{fill:none;stroke:#fff;stroke-width:3;transform-origin:100px 30px;animation:ring 3.2s infinite ease-out}#ring ellipse+ellipse{animation-delay:-1.6s}
+@keyframes ring{from{transform:scale(.55);opacity:.85}to{transform:scale(1.15);opacity:0}}
+#back{position:absolute;z-index:5;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);width:44px;height:44px;border-radius:50%;background:#ffffffb8;display:grid;place-items:center;transition:opacity .3s}
+#back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+[data-s="0"] #back{opacity:0;visibility:hidden}
+.bit{position:absolute;z-index:4;width:12px;height:12px;border-radius:50% 50% 50% 0;pointer-events:none}
+dialog{width:min(100%,440px);max-width:none;max-height:86%;margin:auto auto 0;padding:26px 24px calc(var(--safe) + 22px);border:0;border-radius:26px 26px 0 0;background:#fff;color:var(--ink);overflow:auto}
+dialog::backdrop{background:#12305f80}
+dialog h3{margin:0;font:400 25px/1.3 Jua,Pretendard,sans-serif}
+dialog dl{margin:14px 0}dialog dt{font-weight:700;margin-top:12px}dialog dd{margin:2px 0 0}
+dialog .go{width:100%;margin-top:16px}
+@media(max-height:640px){.scene{padding-top:20px}p{margin-top:4px}#pick{gap:8px}#cards{margin-top:12px}#s4 img{margin-bottom:8px;width:112px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<main id="stage" data-s="0">
+  <div class="bg" id="sea" aria-hidden="true"></div>
+  <div class="bg" id="film" aria-hidden="true"></div>
+  <div class="bg" id="plaza"><img src="assets/plaza.webp" alt="바닷가 광장의 흰 벤치에 나란히 앉은 두 사람"></div>
+  <div id="veil"></div>
+  <svg id="ring" viewBox="0 0 200 60" aria-hidden="true"><ellipse cx="100" cy="30" rx="96" ry="17"/><ellipse cx="100" cy="30" rx="96" ry="17"/></svg>
+  <div id="whale"><div><img class="h" src="assets/hello.webp" alt="손을 흔드는 고래 마스코트"><img class="r" src="assets/recycle.webp" alt="" style="height:100%;object-fit:contain"></div></div>
+  <div id="bench" role="slider" tabindex="0" aria-label="쌓인 층 둘러보기" aria-valuemin="1"></div>
+  <div id="bubble" aria-live="polite"></div><div id="say"></div>
+
+  <section class="scene" id="s0">
+    <h1 id="hi">이 벤치,<br>뭘로 만들었게요?</h1>
+    <p id="hiP">울산항에서 쓰던 물건 두 가지로 만들었어요.</p>
+    <div class="foot"><button class="go" id="start" type="button">맞혀 볼게요</button><button class="link" id="redo" type="button" hidden>처음부터 다시 하기</button></div>
+  </section>
+  <section class="scene" id="s1">
+    <h2 id="qT">두 가지를 골라 보세요</h2>
+    <p id="qP">벤치 속에 숨어 있어요.</p>
+    <div id="cards" role="group" aria-label="숨은 물건 고르기"></div>
+    <div class="foot"><button class="go" id="toPick" type="button" disabled>만드는 과정 보기</button></div>
+  </section>
+  <section class="scene" id="s5">
+    <ol id="steps"><li>모으기</li><li>씻기</li><li>녹이기</li><li>쌓기</li></ol>
+    <div class="foot"><button class="go" id="step" type="button"></button></div>
+  </section>
+  <section class="scene" id="s2">
+    <h2>한 층 보태 주세요</h2>
+    <div id="pick">
+      <fieldset><legend>어떤 색으로 쌓을까요?</legend><div id="cols"></div></fieldset>
+      <fieldset><legend>한마디도 남겨 주세요</legend><div id="msgs"></div></fieldset>
+    </div>
+    <div class="foot"><button class="go" id="press" type="button"><i></i><span>꾹 눌러 쌓기</span></button></div>
+  </section>
+  <section class="scene" id="s3">
+    <h2 id="doneT"></h2>
+    <p>다른 층을 눌러 한마디를 읽어 보세요.</p>
+    <div id="stats"></div>
+    <p class="sample">지금 보이는 숫자와 다른 층은 예시예요. 실제로 열면 다녀간 분들의 층이 쌓여요.</p>
+    <div class="foot"><button class="go" id="toEnd" type="button">다음</button></div>
+  </section>
+  <section class="scene" id="s4">
+    <img src="assets/logo.png" alt="울산항만공사">
+    <h2>울산항만공사는<br>버리는 대신,<br>자리를 만들었어요</h2>
+    <p>다 쓴 물건에도 다음 자리가 있어요.</p>
+    <div class="foot"><button class="go" id="sortB" type="button">분리배출 함께하기</button><div class="row"><button class="link" id="makeB" type="button">과정 다시 보기</button><button class="link" id="again" type="button">내 층 다시 보기</button></div></div>
+  </section>
+  <button id="back" type="button" aria-label="이전 화면"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+</main>
+<dialog id="sort" aria-labelledby="sortT"><h3 id="sortT">분리배출, 네 가지만 기억해요</h3>
+  <dl><dt>비우기</dt><dd>용기 안의 내용물을 깨끗이 비워요.</dd><dt>헹구기</dt><dd>이물질이 묻었다면 물로 한 번 헹궈요.</dd><dt>분리하기</dt><dd>라벨, 뚜껑처럼 재질이 다른 부분은 떼어 따로 버려요.</dd><dt>섞지 않기</dt><dd>종류별로 나누어 정해진 수거함에 넣어요.</dd></dl>
+  <p>자세한 방법은 거주하시는 지자체 안내를 따라 주세요.</p><button class="go" type="button">닫기</button></dialog>
+
+
+<script>
+{
+const $=i=>document.getElementById(i), stage=$('stage'), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COL=[['로프 청록','#3fc1ab'],['안전모 노랑','#ffc83d'],['바다 파랑','#3a9cf2'],['노을 산호','#ff8a73'],['모래 베이지','#eccb94']];
+const MSG=['잘 쉬다 가요','바다가 예뻐요','벤치가 편해요','저도 분리배출할게요','또 올게요'];
+
+/* ---- the sea outside: Korean clock; #dawn #day #dusk #night force one for review ---- */
+const hr=(new Date().getUTCHours()+9)%24, HOUR=['dawn','day','dusk','night'];
+let now='';const sea=$('sea');
+const run=v=>{if(!still&&!document.hidden){const q=v.play();if(q)q.catch(()=>{})}};
+const clip=(src,poster,loop)=>{const v=document.createElement('video');v.muted=v.playsInline=true;v.loop=!!loop;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload=still&&loop?'none':'auto';v.poster=poster;v.src=src;return v};
+function setSea(){const h=location.hash.slice(1),k=HOUR.includes(h)?h:hr>=5&&hr<9?'dawn':hr>=9&&hr<17?'day':hr>=17&&hr<20?'dusk':'night';if(k===now)return;now=k;stage.classList.toggle('dark',k==='dusk'||k==='night');
+  const v=clip(`assets/sea-${k}.mp4`,`assets/sea-${k}.webp`,true);sea.replaceChildren(v);v.classList.add('on');run(v)}
+setSea();addEventListener('hashchange',setSea);
+const outside=()=>s!==5&&s!==4;
+document.addEventListener('visibilitychange',()=>{const v=sea.firstChild;document.hidden?v.pause():outside()&&run(v)});
+addEventListener('pointerdown',()=>{if(outside()&&sea.firstChild.paused)run(sea.firstChild)},true);
+
+/* ---- records. Sample layers for the prototype; the visitor's own stays in this browser.
+   To go live, replace all() and add() with calls to a shared store. ---- */
+const PER=20, KEY='bench-whale-v1';
+const store={
+  sample:[[2,1],[0,0],[1,3],[3,1],[4,2],[0,4],[2,0],[1,2],[3,3],[2,1],[4,0],[0,1],[1,4]], finished:1,
+  mine(){try{const m=JSON.parse(localStorage.getItem(KEY));return m&&COL[m[0]]&&MSG[m[1]]?m:null}catch(e){return null}},
+  add(m){this.mem=m;try{localStorage.setItem(KEY,JSON.stringify(m))}catch(e){}},
+  clear(){this.mem=null;try{localStorage.removeItem(KEY)}catch(e){}},
+  all(){const m=this.mem||this.mine();return m?[...this.sample,m]:[...this.sample]}};
+const MINE=store.sample.length, NO=store.finished*PER+MINE+1;
+
+/* ---- bench rows, measured from the real outline ---- */
+const BW=882,BH=356,Y0=12,Y1=346,RH=(Y1-Y0)/PER, shape=new Path2D('M54 12L45 15L36 19L27 25L19 34L15 43L13 52L14 61L16 70L18 79L22 88L25 97L30 106L34 115L39 124L43 133L48 142L52 151L56 160L60 169L63 178L66 187L68 196L70 205L72 214L74 223L76 232L77 241L78 250L80 259L81 268L83 277L86 286L88 295L92 304L96 313L101 322L104 331L109 339L118 344L127 345L136 345L145 345L154 345L163 345L172 345L181 345L190 345L199 345L208 345L217 345L226 345L235 345L244 345L253 345L262 345L271 345L280 345L289 345L298 345L307 345L316 345L325 345L334 345L343 345L352 345L361 345L370 345L379 345L388 345L397 345L406 345L415 345L424 345L433 345L442 345L451 345L460 345L469 345L478 345L487 345L496 345L505 345L514 345L523 345L532 345L541 345L550 345L559 345L568 345L577 345L586 345L595 345L604 345L613 345L622 345L631 345L640 345L649 345L658 345L667 345L676 345L685 345L694 345L703 345L712 345L721 345L730 345L739 345L748 345L757 345L766 343L775 341L784 338L790 331L792 322L793 313L794 304L795 295L796 286L797 277L799 268L800 259L802 250L803 241L805 232L807 223L808 214L810 205L812 196L815 187L817 178L820 169L824 160L828 151L832 142L837 133L841 124L846 115L851 106L855 97L859 88L863 79L865 70L866 61L866 52L867 45L864 36L858 27L849 21L840 16L831 13L822 12L813 12L804 12L795 14L786 16L777 20L768 23L759 28L750 34L741 40L732 47L723 55L714 63L705 72L696 81L687 89L678 97L669 105L660 113L651 119L642 124L633 129L624 133L615 137L606 140L597 143L588 145L579 147L570 149L561 150L552 152L543 153L534 154L525 155L516 156L507 156L498 156L489 157L480 157L471 158L462 158L453 159L444 159L435 159L426 159L417 159L408 159L399 158L390 158L381 157L372 157L363 156L354 156L345 155L336 154L327 153L318 151L309 150L300 148L291 146L282 143L273 140L264 137L255 133L246 129L237 124L228 118L219 111L210 104L201 96L192 88L183 79L174 71L165 62L156 54L147 47L138 39L129 33L120 28L111 23L102 19L93 16L84 14L75 12L66 12L57 12Z'), pr=document.createElement('canvas').getContext('2d');
+const rows=Array.from({length:PER},(_,i)=>{const y=Y1-(i+.5)*RH,g=[];let a=-1;for(let x=0;x<=BW+2;x+=2){const q=pr.isPointInPath(shape,x,y);if(q&&a<0)a=x;if(!q&&a>=0){g.push([a,x]);a=-1}}return g});
+const rects=(i,f)=>rows[i].map(([a,b])=>`<rect x="${a-3}" y="${Y1-(i+1)*RH+f}" width="${b-a+6}" height="${RH-f+.6}"/>`).join('');
+const rowSvg=(i,c,cls)=>`<g data-i="${i}" class="${cls||''}"><g class="tint" fill="${c}">${rects(i,0)}</g><path d="${rows[i].map(([a,b])=>`M${a+4} ${Y1-(i+1)*RH+1.6}H${b-4}`).join('')}" stroke="#fff" stroke-width="2.200" opacity=".6"/></g>`;
+let my=[0,0], sel=-1;
+/* the real printed bench, tinted row by row; rows still to come stay ghostly */
+function drawBench(){const all=store.all(),has=all.length>MINE,top=Y1-all.length*RH;let h='';
+  for(let i=0;i<PER;i++)if(i<all.length)h+=rowSvg(i,COL[all[i][0]][1]);else if(i===MINE&&!has)h+=rowSvg(i,COL[my[0]][1],'ghost');
+  $('bench').innerHTML=`<svg viewBox="0 0 ${BW} ${BH}" aria-hidden="true"><defs><clipPath id="out"><path d="M54 12L45 15L36 19L27 25L19 34L15 43L13 52L14 61L16 70L18 79L22 88L25 97L30 106L34 115L39 124L43 133L48 142L52 151L56 160L60 169L63 178L66 187L68 196L70 205L72 214L74 223L76 232L77 241L78 250L80 259L81 268L83 277L86 286L88 295L92 304L96 313L101 322L104 331L109 339L118 344L127 345L136 345L145 345L154 345L163 345L172 345L181 345L190 345L199 345L208 345L217 345L226 345L235 345L244 345L253 345L262 345L271 345L280 345L289 345L298 345L307 345L316 345L325 345L334 345L343 345L352 345L361 345L370 345L379 345L388 345L397 345L406 345L415 345L424 345L433 345L442 345L451 345L460 345L469 345L478 345L487 345L496 345L505 345L514 345L523 345L532 345L541 345L550 345L559 345L568 345L577 345L586 345L595 345L604 345L613 345L622 345L631 345L640 345L649 345L658 345L667 345L676 345L685 345L694 345L703 345L712 345L721 345L730 345L739 345L748 345L757 345L766 343L775 341L784 338L790 331L792 322L793 313L794 304L795 295L796 286L797 277L799 268L800 259L802 250L803 241L805 232L807 223L808 214L810 205L812 196L815 187L817 178L820 169L824 160L828 151L832 142L837 133L841 124L846 115L851 106L855 97L859 88L863 79L865 70L866 61L866 52L867 45L864 36L858 27L849 21L840 16L831 13L822 12L813 12L804 12L795 14L786 16L777 20L768 23L759 28L750 34L741 40L732 47L723 55L714 63L705 72L696 81L687 89L678 97L669 105L660 113L651 119L642 124L633 129L624 133L615 137L606 140L597 143L588 145L579 147L570 149L561 150L552 152L543 153L534 154L525 155L516 156L507 156L498 156L489 157L480 157L471 158L462 158L453 159L444 159L435 159L426 159L417 159L408 159L399 158L390 158L381 157L372 157L363 156L354 156L345 155L336 154L327 153L318 151L309 150L300 148L291 146L282 143L273 140L264 137L255 133L246 129L237 124L228 118L219 111L210 104L201 96L192 88L183 79L174 71L165 62L156 54L147 47L138 39L129 33L120 28L111 23L102 19L93 16L84 14L75 12L66 12L57 12Z"/></clipPath><clipPath id="full"><rect y="${top}" width="${BW}" height="${BH}"/></clipPath></defs><image href="assets/bench.webp" width="${BW}" height="${BH}" opacity=".42"/><image href="assets/bench.webp" width="${BW}" height="${BH}" clip-path="url(#full)"/><g clip-path="url(#out)" id="rows">${h}</g></svg>`;
+  $('bench').setAttribute('aria-valuemax',all.length)}
+
+/* ---- where the whale and the bench stand in every scene ---- */
+let W=0,H=0,s=0,B={x:0,y:0,w:0,h:0};
+function place(){W=stage.clientWidth;H=stage.clientHeight;const short=H<640;
+  const w2=Math.min(W*.70,H*.40),w3=Math.min(W*.92,H*.56), w=s===3?w3:w2;
+  B={w,h:w*BH/BW,x:(W-w)/2,y:s===3?H*(short?.315:.33):H*(short?.205:.19)};
+  const b=$('bench');b.style.width=w3+'px';b.style.transform=`translate(${B.x}px,${B.y}px) scale(${w/w3})`;
+  const seat=B.y+B.h*.44, r=640/524;
+  const P=s===0?{w:Math.min(W*.66,H*.37),x:.5,b:H*(short?.835:.83)}:s===1?{w:Math.min(W*.27,H*.155),x:.2,b:H*(short?.875:.865)}:s===4?{w:Math.min(W*.36,H*.19),x:.78,b:H*(short?.745:.785)}:s===5?{w:Math.min(W*.33,H*.19),x:.2,b:H-(short?88:98)}:{w:w*.27,x:.5,b:seat+w*.27*r*.30};
+  const k=P.w/200;$('whale').style.transform=`translate(${W*P.x-P.w/2}px,${P.b-P.w*r}px) scale(${k})`;$('whale').style.zIndex=0;
+  $('ring').style.transform=`translate(${W*.5-P.w*.62}px,${P.b-P.w*.62*.42}px) scale(${P.w*1.24/200})`;
+  /* room for the bench inside the text flow */
+  const top=$('pick').parentNode.querySelector('h2');$('pick').style.setProperty('--room',Math.max(8,B.y+B.h+(short?10:18)-(top.offsetTop+top.offsetHeight))+'px');
+  const q=$('doneT').nextElementSibling;$('stats').style.setProperty('--room',Math.max(8,B.y+B.h+(short?14:24)-(q.offsetTop+q.offsetHeight))+'px');
+  P.top=P.b-P.w*r;return P}
+let sayT=0;
+function say(t,ms){const P=place(),e=$('say');e.textContent=t;e.classList.add('on');e.classList.toggle('side',s===5);clearTimeout(sayT);if(s===5){e.style.left=W*P.x+P.w*.52+'px';e.style.maxWidth=W*.98-(W*P.x+P.w*.52)-14+'px';e.style.setProperty('--tip','0px');e.style.top=P.b-P.w*.62-e.offsetHeight+'px';return}e.style.maxWidth='';const w=e.offsetWidth,c=W*P.x+(s===1?P.w*.2:0),x=Math.min(W-w-14,Math.max(14,c-w*.4));e.style.left=x+'px';e.style.top=(P.top-(s===1?30:46))+'px';e.style.setProperty('--tip',Math.min(w-20,Math.max(20,W*P.x-x))+'px');clearTimeout(sayT);if(ms)sayT=setTimeout(()=>e.classList.remove('on'),ms)}
+const hop=()=>still||$('whale').firstElementChild.animate([{transform:'none'},{transform:'scale(1.1,.88)',offset:.18},{transform:'translateY(-34px) scale(.95,1.07) rotate(-6deg)',offset:.45},{transform:'scale(1.07,.92)',offset:.78},{transform:'none'}],{duration:720,easing:'ease-out'});
+function burst(x,y,cs){if(still)return;for(let i=0;i<18;i++){const e=document.createElement('i'),a=Math.random()*6.3,d=60+Math.random()*90;e.className='bit';e.style.cssText=`left:${x}px;top:${y}px;background:${cs[i%cs.length]}`;stage.append(e);e.animate([{transform:'translate(-50%,-50%) rotate(135deg) scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-50}px) rotate(135deg) scale(1)`,opacity:1,offset:.5},{transform:`translate(${Math.cos(a)*d*1.15}px,${Math.sin(a)*d+70}px) rotate(135deg) scale(.5)`,opacity:0}],{duration:1100+Math.random()*500,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>e.remove()}}
+
+function go(k){s=k;stage.classList.remove('play');if(k===5)film(0);if(outside())run(sea.firstChild);else sea.firstChild.pause();stage.dataset.s=k;for(let i=0;i<6;i++)$('s'+i).classList.toggle('on',i===k);
+  $('bubble').classList.remove('on');$('say').classList.remove('on');clearInterval(tour);
+  if(k===0){const m=store.mine()||store.mem;$('hi').innerHTML=m?'또 만나서<br>반가워요!':'이 벤치,<br>뭘로 만들었게요?';$('hiP').textContent=m?`${NO}번째 층이 잘 있어요.`:'울산항에서 쓰던 물건 두 가지로 만들었어요.';$('start').textContent=m?'내 층 보러 가기':'맞혀 볼게요';$('redo').hidden=!m;setTimeout(()=>s===0&&say(m?'기다렸어요!':'안녕하세요!'),still?0:900)}
+  if(k===2){set();prog=0;paint()}
+  if(k===2||k===3)drawBench();
+  if(k===3){$('doneT').textContent=`${NO}번째 층을 쌓았어요!`;$('stats').innerHTML=`<div>함께 완성한 벤치<b>${store.finished}개</b></div><div>지금 쌓는 벤치<b>${store.all().length} / ${PER}층</b></div>`;
+    setTimeout(()=>{if(s!==3)return;show(MINE);let i=MINE;tour=setInterval(()=>{i=(i+5)%store.all().length;show(i)},2600)},still?0:1000)}
+  place();if(k===4)setTimeout(()=>s===4&&hop(),900)}
+
+/* ---- the making, told by the whale: one tap plays one real clip ---- */
+const TELL=[['울산항에서 쓰던 로프와 안전모예요. 버리지 않고 모았어요!','깨끗하게 씻기'],['자르고, 씻고, 잘 말려요. 뽀득뽀득!','녹이러 가기'],['녹이면 3D 프린터에 넣는 작은 알갱이가 돼요.','쌓으러 가기'],['프린터가 한 층씩 그려요. 끝까지 쌓아 볼까요?','벤치 완성하기'],['짠! 지금 앉은 그 벤치예요. 이제 당신 차례예요!','나도 한 층 쌓기']];
+const reel=[];let at0=0,guard=0;
+const need=i=>{if(i<4&&!reel[i]){reel[i]=clip(`assets/make${i+2}.mp4`,`assets/make${i+2}.webp`);$('film').append(reel[i])}return reel[i]};
+function film(i){at0=i;need(Math.min(i,3));need(i+1);reel.forEach((v,j)=>v.classList.toggle('on',i<4?j===i:j===3));if(i===0)reel.forEach(v=>{v.pause();if(v.readyState)v.currentTime=0});else if(i<4&&reel[i].currentTime>0){reel[i].pause();reel[i].currentTime=0}
+  [...$('steps').children].forEach((l,j)=>{l.className=j<Math.min(i,3)?'was':j===Math.min(i,3)?'now':''});$('step').textContent=i===4&&store.all().length>MINE?'내 층 보러 가기':TELL[i][1];
+  stage.classList.remove('play');setTimeout(()=>s===5&&at0===i&&say(TELL[i][0]),still?0:i?120:850);if(i)hop()}
+$('step').onclick=()=>{if(stage.classList.contains('play'))return;const i=at0;if(i===4)return go(store.all().length>MINE?3:2);
+  const v=reel[i],done=()=>{clearTimeout(guard);v.onended=null;if(s!==5||at0!==i)return;
+    if(i<3)need(i+1).classList.add('on');film(i+1)};
+  if(still){if(i===3){v.removeAttribute('src');v.poster='assets/make-done.webp';v.load()}return done()}
+  stage.classList.add('play');$('say').classList.remove('on');v.onended=done;guard=setTimeout(done,9000);v.currentTime=0;v.play().catch(done)};
+
+/* ---- quiz ---- */
+const ART={
+ net:['그물','<path d="M10 12h60L54 60q-14 14-28 0z" fill="#d7f1ec"/><path d="M10 12h60M10 12l16 48q14 14 28 0l16-48M22 12l28 53M36 12l20 40M50 12L28 64M64 12L24 52M58 12l-36 32M24 12l34 34" fill="none" stroke="#2f9f8d" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="12" r="5" fill="#ff8a73"/><circle cx="70" cy="12" r="5" fill="#ff8a73"/><circle cx="40" cy="12" r="5" fill="#ff8a73"/>'],
+ rope:['로프',[56,46,36,26].map((y,i)=>`<ellipse cx="38" cy="${y}" rx="29" ry="11" fill="${['#2a9e8b','#35b19d','#3fc1ab','#58d0bc'][i]}" stroke="#1f8474" stroke-width="2"/>`).join('')+'<ellipse cx="38" cy="25" rx="13" ry="5" fill="#1f8474"/><path d="M62 60q8 6 14 2" fill="none" stroke="#2a9e8b" stroke-width="7" stroke-linecap="round"/>'],
+ helmet:['안전모','<path d="M14 52c0-22 10-36 26-36s26 14 26 36z" fill="#ffc83d"/><path d="M33 17h14v33H33z" fill="#ffe08a"/><path d="M6 52h68q0 11-34 11T6 52z" fill="#f0a91f"/>'],
+ bottle:['페트병','<rect x="32" y="6" width="16" height="9" rx="3" fill="#3a9cf2"/><path d="M34 15h12c0 9 9 10 9 22v31q0 6-6 6H31q-6 0-6-6V37c0-12 9-13 9-22z" fill="#cfe9fb" stroke="#7fbdea" stroke-width="2"/><rect x="25" y="42" width="30" height="15" fill="#3a9cf2"/>']};
+$('cards').innerHTML=Object.entries(ART).map(([k,[n,g]])=>`<button type="button" data-k="${k}" class="${k==='rope'||k==='helmet'?'yes':''}" aria-pressed="false"><svg viewBox="0 0 80 80" aria-hidden="true">${g}</svg>${n}</button>`).join('');
+let got=[];
+function quiz(){got=[];$('cards').classList.remove('done');$('toPick').disabled=true;$('qT').textContent='두 가지를 골라 보세요';$('qP').textContent='벤치 속에 숨어 있어요.';for(const b of $('cards').children)b.setAttribute('aria-pressed',false)}
+$('cards').onclick=e=>{const b=e.target.closest('button');if(!b||got.length>1)return;const k=b.dataset.k;got=got.includes(k)?got.filter(x=>x!==k):[...got,k];b.setAttribute('aria-pressed',got.includes(k));
+  if(got.length===2)setTimeout(()=>{if(s!==1)return;const ok=got.includes('rope')&&got.includes('helmet');$('cards').classList.add('done');$('qT').textContent=ok?'맞아요! 로프와 안전모':'정답은 로프와 안전모';$('qP').textContent='어떻게 벤치가 됐는지 보여 드릴게요.';$('toPick').disabled=false;hop();say(ok?'대단해요!':'몰랐죠?',2600);if(ok)burst(W/2,H*.42,COL.map(c=>c[1]))},500)};
+
+/* ---- choosing and pressing ---- */
+$('cols').innerHTML=COL.map(([n,c],i)=>`<button type="button" data-i="${i}" style="--c:${c}" aria-label="${n}"></button>`).join('');
+$('msgs').innerHTML=MSG.map((m,i)=>`<button type="button" data-i="${i}">${m}</button>`).join('');
+function set(){[['cols',0],['msgs',1]].forEach(([d,j])=>{for(const b of $(d).children)b.setAttribute('aria-pressed',+b.dataset.i===my[j])});$('press').style.setProperty('--c',COL[my[0]][1]);const g=document.querySelector('#bench .ghost');if(g)drawBench()}
+$('cols').onclick=e=>{if(e.target.dataset.i){my[0]=+e.target.dataset.i;set()}};$('msgs').onclick=e=>{if(e.target.dataset.i){my[1]=+e.target.dataset.i;set()}};
+let prog=0,hold=false,auto=false,t0=0,last=0,busy=false;
+const paint=()=>{$('press').style.setProperty('--p',prog);$('press').classList.toggle('busy',prog>.45);const g=document.querySelector('#bench .ghost');if(g)g.style.opacity=.35+prog*.6};
+function tick(t){const dt=Math.min(60,t-last);last=t;prog=hold||auto?Math.min(1,prog+dt/1100):Math.max(0,prog-dt/500);paint();if(prog>=1)return land();if(prog>0||hold||auto)requestAnimationFrame(tick);else busy=false}
+function begin(a){if(s!==2||(busy&&prog>=1))return;hold=!a;auto=a;if(!busy){busy=true;last=performance.now();requestAnimationFrame(tick)}}
+const P=$('press');P.addEventListener('pointerdown',e=>{t0=e.timeStamp;begin(false);try{P.setPointerCapture(e.pointerId)}catch(_){}});
+P.addEventListener('pointerup',e=>{if(e.timeStamp-t0<260)begin(true);else hold=false});P.addEventListener('pointercancel',()=>hold=false);
+P.addEventListener('click',e=>{if(e.detail===0)begin(true)});P.addEventListener('contextmenu',e=>e.preventDefault());
+function land(){hold=auto=false;busy=false;store.add([...my]);drawBench();const g=document.querySelector(`#bench g[data-i="${MINE}"]`);if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
+  if(!still)g.animate([{transform:'translateY(-170px)',opacity:0},{transform:'translateY(0)',opacity:1,offset:.6,easing:'ease-out'},{transform:'translateY(-14px)',offset:.78},{transform:'none'}],{duration:760,easing:'ease-in'});
+  setTimeout(()=>{hop();burst(W/2,B.y+B.h*.4,[COL[my[0]][1],'#fff','#7cc8fa'])},still?0:440);setTimeout(()=>s===2&&go(3),still?300:1500)}
+
+/* ---- reading the layers ---- */
+let tour=0;
+function show(i){const all=store.all();i=Math.max(0,Math.min(all.length-1,i));sel=i;const m=all[i],e=$('bubble');
+  document.querySelectorAll('#bench g[data-i]').forEach(g=>g.classList.toggle('up',+g.dataset.i===i));
+  const b=$('bench');b.setAttribute('aria-valuenow',i+1);b.setAttribute('aria-valuetext',`${store.finished*PER+i+1}번째 층, ${MSG[m[1]]}`);
+  e.textContent='';const sm=document.createElement('small');sm.textContent=i===MINE?'내가 쌓은 층':`${store.finished*PER+i+1}번째 층`;e.append(sm,MSG[m[1]]);e.style.boxShadow=`0 0 0 3px ${COL[m[0]][1]},0 5px 16px #1c5c9c2e`;e.classList.add('on');
+  const w=e.offsetWidth,k=B.w/BW,g=rows[i],end=g[i%2?g.length-1:0],cx=B.x+(i%2?end[1]-70:end[0]+70)*k,x=i%2?W-w-10:10;e.style.left=x+'px';e.style.setProperty('--tip',Math.min(w-22,Math.max(22,cx-x))+'px');e.style.top=B.y+(Y1-(i+1)*RH)*k-e.offsetHeight-11+'px'}
+const at=e=>{clearInterval(tour);show(Math.floor((Y1-(e.clientY-stage.getBoundingClientRect().top-B.y)*BW/B.w)/RH))};
+$('bench').addEventListener('pointerdown',e=>{if(s===3){at(e);$('bench').setPointerCapture(e.pointerId)}});$('bench').addEventListener('pointermove',e=>{if(s===3&&(e.buttons||e.pointerType==='touch'))at(e)});
+$('bench').addEventListener('keydown',e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d&&s===3){e.preventDefault();clearInterval(tour);show(sel+d)}});
+
+$('start').onclick=()=>store.all().length>MINE?go(3):(quiz(),go(1));
+$('redo').onclick=()=>{store.clear();quiz();go(1)};
+$('toPick').onclick=()=>go(5);$('toEnd').onclick=()=>go(4);$('again').onclick=()=>go(3);
+$('back').onclick=()=>{if(s===1)go(0);else if(s===5)at0?film(at0-1):go(1);else if(s===2){if(!busy)go(5)}else if(s===3)go(0);else go(3)};
+$('makeB').onclick=()=>go(5);
+for(const[b,d]of[['sortB','sort']]){$(b).onclick=()=>$(d).showModal();$(d).onclick=e=>{if(e.target===$(d)||e.target.classList.contains('go'))$(d).close()}}
+const ro=new ResizeObserver(()=>{place();if(s===5&&$('say').classList.contains('on'))say(TELL[at0][0]);if(s===3&&sel>=0)show(sel)});ro.observe(stage);
+drawBench();go(0);document.fonts&&document.fonts.ready.then(()=>place());
+window.__b={get s(){return s},get k(){return at0}};
+}
+</script>
+</body>
+</html>
